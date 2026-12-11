@@ -8,10 +8,10 @@ function router()
     const params = new URLSearchParams(window.location.search);
     const langParam = (params.get(KEYS.URL_LANG) || '').toLowerCase();
     const viewParam = (params.get(KEYS.URL_VIEW) || '').toLowerCase();
-    const savedTheme = localStorage.getItem(KEYS.CURRENT_THEME);
     const lang = langParam === KEYS.LANG_SPANISH ? KEYS.LANG_SPANISH : KEYS.LANG_DEFAULT;
     const view = viewParam === KEYS.VIEW_PRETTY ? KEYS.VIEW_PRETTY : KEYS.VIEW_ATS;
-    const theme = KEYS.THEMES.includes(savedTheme) ? savedTheme : KEYS.THEME_DEFAULT;
+    // Every load opens in the classic (orange) theme; the color button only changes it for this visit.
+    const theme = KEYS.THEME_DEFAULT;
     const bodyElmt = document.querySelector('body');
     const resumeElmt = document.createElement(view === KEYS.VIEW_PRETTY ? 'pretty-resume' : 'simple-resume');
     const menuBtnElmt = document.createElement('fab-menu');

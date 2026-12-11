@@ -89,7 +89,7 @@ Production is GitHub Pages at `https://joseriosdev.github.io/`, published from t
 2. Each `cmp_*.js` module registers its custom element with `customElements.define`.
 3. Module scripts are deferred, so all elements are defined before `DOMContentLoaded`. On that event (and on `popstate`), `main.js` runs `router()`.
 4. `router()`:
-   - Reads `lang` and `view` from the query string and the theme from `localStorage`, validating each against `KEYS` (invalid values fall back to the defaults).
+   - Reads `lang` and `view` from the query string, validating each against `KEYS` (invalid values fall back to the defaults). The theme is always `KEYS.THEME_DEFAULT` (`classic`, orange) on load; it is not restored from `localStorage`.
    - Removes any previously mounted `simple-resume`, `pretty-resume`, `fab-menu`, `daily-verse`, or `matching-game` (prevents duplicates on `popstate`).
    - Sets `<html lang>` to the active language.
    - Creates `<simple-resume>` or `<pretty-resume>` depending on `view`, with attributes `resume-lang` and `theme`.
@@ -117,7 +117,7 @@ Language and version switches rewrite the URL with `window.location.replace` (fu
 | `secret_verse_seen` (`SECRET_VERSE_SEEN`) | `true` | `fab-menu` when the daily verse button is clicked |
 | `secret_messages_seen` (`SECRET_MESSAGES_SEEN`) | `true` | `fab-menu`, after the greeting bubble reaches its last message |
 
-The theme and the two secret steps persist across visits; the language always comes from the URL.
+The two secret steps persist across visits; the language always comes from the URL. The theme is reset to `classic` on every load, so `current_theme` only tracks the cycle position during a visit.
 
 ## 6. Shared modules
 
@@ -275,14 +275,14 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 | 💾 Save as PDF | `save-pdf-btn` | `window.print()` |
 | 🇪🇸 / 🇬🇧 language | `lang-change-btn` | Flips `lang` in the URL and reloads |
 | ✨ Pretty version / 📄 ATS version | `view-change-btn` | Flips `view` in the URL and reloads |
-| 🎨 Change colors | `theme-change-btn` | Pretty view only (`hidden` in ATS). Cycles `KEYS.THEMES`, saves to `localStorage`, dispatches `theme-change` with `detail.theme` |
+| 🎨 Change colors | `theme-change-btn` | Pretty view only (`hidden` in ATS). Cycles `KEYS.THEMES`, saves to `localStorage`, dispatches `theme-change` with `detail.theme`. Placed on the diagonal between the column and the row (one slot left, one slot up from the main button) |
 | 📜 Daily verse | `daily-verse-btn` | Marks `SECRET_VERSE_SEEN`, dispatches `daily-verse-open`; placed to the left of the main button |
 | ❓ Mystery / 🎮 Play! | `game-btn` | Grayed-out `?` (`.unable-btn`) until the game is unlocked, where it only shows a hint; once unlocked it becomes 🎮 and dispatches `game-open`. Placed to the left of the daily verse button |
 
 - **Public methods for the easter egg:** `completeSecretStep(stepKey)` saves `'true'` under the key and refreshes the game button; `isGameUnlocked()` is true when both `SECRET_VERSE_SEEN` and `SECRET_MESSAGES_SEEN` are `'true'`; `updateGameButton()` swaps the game button between its mystery and unlocked look (also run in `connectedCallback`, so the button stays unlocked on later visits). On the step that unlocks the game, `done-sound.mp3` plays and the main button gets a `has-news` class (yellow pulsing ring) that is removed the next time the menu is toggled.
 - **Mystery hints:** clicking the locked `?` shows `.hint-bubble`, a dark bubble above the button stack (`role="status"`, auto-hidden after `HINT_VISIBLE_MS` = 8 s, and on the next menu toggle or on unlock). The first click says the site has a secret game and to explore it; every later click gives the full route (the name's messages plus the daily verse button). Both texts come from `pickLang()`, and `this.isSpanish` is set from `menu-lang` and kept in sync by `setMenuLanguage`.
 - **Bilingual labels:** each button carries `label-lang-es` / `label-lang-en` (and `content-lang-*` for the flag button). `setMenuLanguage` copies the right one into `data-label`. `setMenuView` rewrites the view button's labels and emoji and toggles the theme button.
-- **Positioning detail:** the daily verse button is pulled down next to the main button with `bottom: calc((gap + size) * -N - diff * .5)`, where `N` is its slot index: 4 in the ATS view, 5 when the theme button is visible (`.theme-btn:not([hidden]) ~ .daily-verse-btn`). The game button uses the same formula one slot further (5 / 6) with `right: calc((size + gap) * 2)`. Both left-side buttons show their tooltip above instead of to the left.
+- **Positioning detail:** the daily verse button is pulled down next to the main button with `bottom: calc((gap + size) * -N - diff * .5)`, where `N` is its slot index: 4 in the ATS view, 5 when the theme button is visible (`.theme-btn:not([hidden]) ~ .daily-verse-btn`). The game button uses the same formula one slot further (5 / 6) with `right: calc((size + gap) * 2)`. Both left-side buttons show their tooltip above instead of to the left. The theme button keeps its slot 4 in the flow (so those indexes still hold) but is moved to the diagonal with `right: calc(size + gap)` and `bottom: calc((gap + size) * -3)`, landing one slot left of the column and level with the save button; it slides in diagonally (`translate(1.875rem, 1.875rem)` when closed).
 - **Print:** hidden (`fab-menu { display: none }` in `main.css`).
 
 ### 8.4 `<dialog-bubble>`, `cmp_dialogBubble.js`
@@ -366,7 +366,7 @@ To recreate the site from nothing, in this order:
 4. Build `<dialog-bubble>`, then `<simple-resume>` (sections 8.4, 8.1). Verify `/` and `/?lang=es` (served from `docs/`).
 5. Build `<pretty-resume>` with the layout, themes, photo toggle, responsive block, and print rules from section 8.2. Verify `?view=pretty` on desktop and at phone width.
 6. Build `<daily-verse>` (section 8.5) and `<matching-game>` (section 8.6).
-7. Build `<fab-menu>` (section 8.3) and `main.js` (section 5). Verify every menu button, theme persistence after reload, the verse modal on desktop and phone widths, the game unlock (clear `localStorage`, click the `?` twice for both hints, open the verse, read all bubble messages, 🎮 appears) and the board in landscape and portrait, and print preview (Letter, margins none) in both versions and both languages.
+7. Build `<fab-menu>` (section 8.3) and `main.js` (section 5). Verify every menu button, that the pretty view always opens in the classic theme after reload, the verse modal on desktop and phone widths, the game unlock (clear `localStorage`, click the `?` twice for both hints, open the verse, read all bubble messages, 🎮 appears) and the board in landscape and portrait, and print preview (Letter, margins none) in both versions and both languages.
 8. Fill `<head>` in `index.html` (meta, Open Graph, Twitter, fonts, Font Awesome, JSON-LD) and load all modules in `<body>`.
 
 ## 14. Known limitations

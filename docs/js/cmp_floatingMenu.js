@@ -83,6 +83,13 @@ sheet.replaceSync(`
     transform: translateX(1.875rem);
   }
 
+  /* Sits on the diagonal between the vertical column and the horizontal row: one slot left, one slot up. */
+  .theme-btn {
+    right: calc(var(--menu-btn-size) + var(--menu-btns-gap));
+    bottom: calc((var(--menu-btns-gap) + var(--menu-btn-size)) * -3);
+    transform: translate(1.875rem, 1.875rem);
+  }
+
   .game-btn {
     right: calc((var(--menu-btn-size) + var(--menu-btns-gap)) * 2);
     bottom: calc((var(--menu-btns-gap) + var(--menu-btn-size)) * -5 - var(--menu-btn-size-diff) * .5);
