@@ -12,14 +12,13 @@ sheet.replaceSync(`
 
   main {
     max-width: var(--paper-w);
-    height: var(--paper-h);
+    min-height: var(--paper-h);
     margin: 0 auto;
     padding: var(--paper-padding);
     background-color: white;
     font-size: var(--font-main-size);
     font-family: var(--font-main);
     letter-spacing: .5px;
-    overflow: auto;
   }
 
   #main-header {
@@ -60,9 +59,10 @@ sheet.replaceSync(`
   .inline { display: inline; }
 
   @media print {
-    a {
-      text-decoration: none;
-    }
+    /* 1mm under the sheet keeps rounding from spilling into a blank second page. */
+    main { min-height: calc(var(--paper-h) - 1mm); }
+
+    a { text-decoration: none; }
   }
 `);
 

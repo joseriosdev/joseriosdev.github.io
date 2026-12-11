@@ -12,7 +12,7 @@ $verbatimPathPatterns = @(
     '^projects\[\d+\]\.tech_stack\[\d+\]$',
     '\.url$',
     '^work\[\d+\]\.(company|position)$',
-    '^education\[\d+\]\.(institution|title|type)$'
+    '^education\[\d+\]\.institution$'
 )
 $languageSpecificPaths = @('lang')
 

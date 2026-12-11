@@ -10,7 +10,7 @@ It is optimized for **[Applicant Tracking Systems](https://en.wikipedia.org/wiki
 ### Scope of features for the app:
 - ATS Optimized Resume version
 - Spanish and English versions
-- Saving as PDF
+- Saving as PDF (A4: every resume must fit on one A4 sheet, with no scroll bar when printing)
 - Pretty Resume version
 - Daily Bible Verse
 - Custom greedings and curious facts

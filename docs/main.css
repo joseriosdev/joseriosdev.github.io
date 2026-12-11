@@ -1,6 +1,6 @@
 :root {
-  --paper-w: 215.9mm; /* US Letter; A4 is 210mm */
-  --paper-h: 279.4mm; /* US Letter; A4 is 297mm */
+  --paper-w: 210mm; /* A4 */
+  --paper-h: 297mm; /* A4 */
   --paper-padding: 1cm;
   --font-main: 'Crimson Pro', 'Times New Roman', Georgia, serif;
   --font-main-size: 12pt;
@@ -21,6 +21,9 @@ body {
 }
 
 @media print {
+  /* The sheet is 1mm shorter than the page to avoid a blank second page; keep that strip white, not the dark gradient. */
+  body { background: none; }
+
   fab-menu,
   daily-verse,
   matching-game {
@@ -28,7 +31,7 @@ body {
   }
 
   @page {
-    size: letter portrait;
+    size: A4 portrait;
     margin: 0;
   }
 }

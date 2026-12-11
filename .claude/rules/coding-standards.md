@@ -78,7 +78,7 @@ h2 {
 - Component-only tokens go on `:host` with the component as prefix: `--bubble-bg`.
 
 ### Units
-- Paper dimensions: `mm` / `cm` (it has to print to Letter size).
+- Paper dimensions: `mm` / `cm` (it has to print to A4 size).
 - Font sizes: `pt`, based on `--font-main-size`.
 - Spacing: `rem` or multiples of `--standard-margin`.
 - `px` only for hairlines (borders, letter-spacing).
@@ -105,7 +105,9 @@ h3 { font-size: calc(var(--font-main-size) + 1pt); }
 - Comments use `/* */` and explain why, not what.
 
 ### Print and ATS
-- The resume must look right on screen and when saved as PDF. Every visual change needs a check in print preview.
+- **Every resume must fit on one A4 sheet** (`210mm × 297mm`) when printed, in both versions (ATS and pretty) and both languages. Every change to the layout or to `docs/data/*.json` needs a check in print preview (A4, margins none) for all four combinations. If content does not fit, shorten the content or tighten spacing; do not shrink text below its token sizes.
+- **Never show a scroll bar when printing.** The resume sheet must not be a scroll container: no fixed `height` with `overflow: auto` / `scroll`. Use `min-height: var(--paper-h)` so the sheet grows with its content.
+- The resume must look right on screen and when saved as PDF.
 - Hide interactive UI in `@media print` (`fab-menu`, dialogs, buttons).
 - Never put resume text in `::before` / `::after` `content`, background images, or icons only. ATS parsers read the DOM text, not the pixels.
 - Do not reorder content visually (`order`, absolute positioning) so it differs from the DOM order.

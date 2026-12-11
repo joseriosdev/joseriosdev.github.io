@@ -97,14 +97,14 @@ sheet.replaceSync(`
   }
 
   .sidebar {
-    padding: 1.75rem 1.25rem;
+    padding: 1.5rem 1.25rem;
     background-color: var(--pretty-sidebar-bg);
     background-image: repeating-linear-gradient(90deg, rgba(255, 255, 255, .14) 0 1px, transparent 1px 4px);
   }
 
   .content { padding: 1.75rem 1.75rem 1.75rem 1.6rem; }
 
-  section + section { margin-top: 1.5rem; }
+  section + section { margin-top: 1.25rem; }
 
   h2 {
     margin-bottom: .6rem;
@@ -155,7 +155,7 @@ sheet.replaceSync(`
   .photo-frame {
     display: flex;
     justify-content: center;
-    margin: 1.75rem 0;
+    margin: 1.25rem 0;
   }
 
   .photo-btn {
@@ -173,8 +173,8 @@ sheet.replaceSync(`
   }
 
   .photo {
-    width: 7.5rem;
-    height: 10.5rem;
+    width: 7rem;
+    height: 9.75rem;
     border: 5px solid white;
     border-radius: 3.75rem;
     object-fit: cover;

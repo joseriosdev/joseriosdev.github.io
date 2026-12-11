@@ -5,7 +5,7 @@
     "title": "Staff Engineer",
     "email": "joseriosdev@gmail.com",
     "phone": "+57 ???",
-    "summary": "Con más de 5 años de experiencia en la industria de TI, soy un desarrollador de software competente y disciplinado. Mi especialidad se centra en tecnologías Salesforce y .NET. Poseo un inglés fluido, soy un jugador de equipo activo y cuento con una sólida dedicación al intercambio de conocimientos. Me encanta cuidar del negocio en todo lo que puedo, creando soluciones y documentación clara para compartir el conocimiento con mis compañeros de equipo.",
+    "summary": "Desarrollador de software con más de 5 años de experiencia en la industria de TI, especializado en Salesforce y .NET, y ampliando mis habilidades de frontend con TypeScript, React y Angular. Practico el desarrollo asistido por IA con Claude Code mediante flujos guiados por especificaciones y skills personalizadas, manteniendo siempre en mis manos la revisión, las pruebas y la responsabilidad del código. Con inglés fluido, soy un jugador de equipo activo con una sólida dedicación a compartir conocimiento, y creo soluciones y documentación clara que ayudan al negocio y a mis compañeros.",
     "location": { "city": "Barranquilla", "country_code": "CO" },
     "profiles": {
       "github": "https://github.com/joseriosdev",
@@ -20,19 +20,23 @@
   "skills": [
     {
       "category": "Lenguajes",
-      "keywords": ["C#", "JavaScript", "HTML/CSS", "SQL", "Apex"]
+      "keywords": ["C#", "TypeScript", "JavaScript", "HTML/CSS", "SQL", "Apex"]
     },
     {
       "category": "Frameworks",
-      "keywords": [".NET", "React", "Web Components", "SASS", "Salesforce", "LWC"]
+      "keywords": [".NET", "React", "Angular", "Web Components", "SASS", "Salesforce", "LWC"]
+    },
+    {
+      "category": "IA y Desarrollo Agéntico",
+      "keywords": ["Claude Code", "Cursor", "Prompt Engineering", "Spec-Driven Development", "Custom Skills", "AI Code Review"]
     },
     {
       "category": "Herramientas de Desarrollo",
-      "keywords": ["Git", "Cursor", "Claude", "GitHub/Azure/GitLab", "SQL Server", "MongoDB", "Visual Studio", "VS Code", "Unity"]
+      "keywords": ["Git", "GitHub/Azure/GitLab", "Visual Studio", "VS Code", "Vite", "Playwright", "Vitest", "Oxlint", "Unity"]
     },
     {
       "category": "Librerías y Más",
-      "keywords": ["MS Graph", "Bootstrap", "REST APIs", "GraphQL", "EDI Parsing", "MongoDB", "Design Principles", "Design Patterns", "ERP", "CRM"]
+      "keywords": ["SQL Server", "MongoDB", "MS Graph", "REST APIs", "GraphQL", "EDI Parsing", "Design Patterns", "Unit & E2E Testing", "Accessibility", "ERP", "CRM"]
     }
   ],
   "work": [
@@ -56,23 +60,35 @@
   "projects": [
     {
       "name": "Desafíos de Frontend Mentor",
-      "description": "Desafíos de frontend completados y construidos con diversas librerías.",
+      "description": "Desafíos de frontend resueltos con varios frameworks, usando la IA como mentor.",
       "url": "https://josechallenges.netlify.app/",
       "start_date": "Marzo 2021",
       "end_date": "Presente",
-      "summary": "Una colección seleccionada de diversos desafíos web diseñados para dominar la arquitectura frontend moderna. Este proyecto funciona como un laboratorio personal para experimentar con Web Components reutilizables, patrones de CSS-in-JS y optimización de rendimiento. Cada subproyecto se enfoca en resolver problemas específicos de UI/UX—desde layouts responsivos hasta gestión de estado compleja—asegurando que cada componente esté construido bajo principios de escalabilidad y accesibilidad.",
+      "summary": "Una colección de 17 desafíos de Frontend Mentor, del nivel Newbie al Intermediate, cada uno un proyecto independiente que practica una tecnología distinta: HTML/CSS/JS vanilla, Web Components, SASS, React con TypeScript y Angular. Es un laboratorio personal de arquitectura frontend, pruebas y accesibilidad, donde la IA actúa como mentor, no como atajo.",
       "highlights": [
-        "Espacio personal para experimentar con tecnologías de Frontend",
-        "Proyectos utilizados para el intercambio de conocimientos",
-        "Propuse trabajo colaborativo con otros Devs para pulir habilidades blandas"
+        "Entregué 17 desafíos responsivos y accesibles en HTML/CSS/JS, Web Components, SASS, React con TypeScript y Angular",
+        "Construí un typing speed test en React 19 y TypeScript con un reducer puro, un timer sin desfase y estado derivado, probado con Vitest",
+        "Construí apps en Angular (calculadora, landing page de agencia) con servicios de temas, entrada por teclado, unit tests y pruebas E2E con Playwright",
+        "Diseñé un flujo de IA con Claude Code: skills personalizadas convierten cada desafío en una spec, tickets y un commit por paso, y luego revisan y explican el código",
+        "Publiqué explicaciones del código de cada desafío para compartir conocimiento sobre conceptos, patrones y trade-offs",
+        "Colaboré con otros desarrolladores en desafíos de equipo para practicar la revisión de código y las habilidades blandas"
       ],
-      "tech_stack": ["Git", "React", "Web Components", "REST APIs"]
+      "tech_stack": ["TypeScript", "React", "Angular", "Web Components", "SASS", "Vite", "Vitest", "Playwright", "Claude Code"]
     }
   ],
   "education": [
     {
+      "institution": "SENA",
+      "title": "Análisis y Desarrollo de Software",
+      "type": "Tecnólogo",
+      "location": "Colombia",
+      "start_date": "Abril 2026",
+      "end_date": "Presente",
+      "summary": "Actualmente curso el programa tecnólogo \"Análisis y Desarrollo de Software\" (nivel associate degree) en el SENA, el Servicio Nacional de Aprendizaje de Colombia, enfocado en el análisis, diseño, desarrollo y pruebas de software."
+    },
+    {
       "institution": "Jala Foundation",
-      "title": "Salesforce Development",
+      "title": "Desarrollo en Salesforce",
       "type": "Bootcamp",
       "location": "Remoto",
       "start_date": "Junio 2021",

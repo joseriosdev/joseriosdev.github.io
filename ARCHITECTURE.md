@@ -11,7 +11,7 @@ A static, single-page resume (CV) with two visual versions of the same data:
 | **ATS** (default) | Plain, single-column layout that Applicant Tracking Systems parse reliably. Full content. | `<simple-resume>` |
 | **Pretty** | Designed two-column layout with a colored sidebar, photo, and 3 color themes. Same data, presented visually. | `<pretty-resume>` |
 
-Both versions are available in **English and Spanish** and can be **saved as PDF** (US Letter) through the browser print dialog. A floating action menu switches language, version, and color theme, and opens a **Daily Bible Verse** modal.
+Both versions are available in **English and Spanish** and can be **saved as PDF** (A4, one sheet) through the browser print dialog. A floating action menu switches language, version, and color theme, and opens a **Daily Bible Verse** modal.
 
 A hidden **Matching Pairs game** (12 tech-stack logos, 6×4 grid) unlocks once the visitor has opened the daily verse and read every message in the name's greeting bubble (section 8.6). Until then the menu shows a grayed-out `?` mystery button that hints at the game instead of opening it.
 
@@ -35,7 +35,7 @@ Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md
 ├── .claude/
 │   ├── settings.json              Denies agent reads of docs/app_legacy/
 │   ├── rules/coding-standards.md  JavaScript, CSS, and HTML standards
-│   └── skills/resumes-lang-validation/
+│   └── skills/translate-cv/
 │       ├── SKILL.md               "translate" skill: syncs spanish.json from english.json
 │       └── scripts/compare-keys.ps1  Structure check between both JSON files
 └── docs/                          The published site (GitHub Pages source folder)
@@ -213,14 +213,14 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 
 - **Attributes:** `resume-lang` (`en` / `es`). Ignores `theme`.
 - **Shell:** `<main>` with `<section id="main-header">` (`#name`, `#title`, `#location`, `#email`, `#linkedin`, `#github`) and empty sections `#experience`, `#projects`, `#skills`, `#education`.
-- **Layout:** one column, white sheet of `--paper-w` × `--paper-h` with `--paper-padding`, Crimson Pro body text, Georgia headings. Section titles are uppercase `<h2>` with a bottom border; the first letter of each word is larger (`<h2><span>E</span>XPERIENCE</h2>`). Entry rows use `.flex-btwn` (title left, dates right).
+- **Layout:** one column, white sheet of `--paper-w` wide and at least `--paper-h` tall (`min-height`, no `overflow`, so it never becomes a scroll container) with `--paper-padding`, Crimson Pro body text, Georgia headings. Section titles are uppercase `<h2>` with a bottom border; the first letter of each word is larger (`<h2><span>E</span>XPERIENCE</h2>`). Entry rows use `.flex-btwn` (title left, dates right).
 - **Greeting bubble:** `renderHeader` appends the name as a plain `<h1>`, fills the rest of the header, then awaits `GreetingBubble.create()` (section 6) and swaps the `<h1>` into the returned `<dialog-bubble>` with `replaceWith`. The header text is therefore never blocked by the location and weather APIs; only the bubble arrives late.
-- **Print:** links lose underline. The floating menu is hidden by `main.css`.
+- **Print:** links lose underline, and the sheet uses `min-height: calc(var(--paper-h) - 1mm)` to avoid a blank second page. The floating menu is hidden by `main.css`.
 
 ### 8.2 `<pretty-resume>` (pretty version), `cmp_prettyResume.js`
 
 - **Attributes:** `resume-lang` (`en` / `es`), `theme` (`classic` / `mono` / `blue`). Changing `theme` restyles instantly through `:host([theme="..."])` selectors; no re-render.
-- **Layout** (US Letter sheet, Montserrat):
+- **Layout** (A4 sheet, Montserrat):
 
 ```
 ┌───────────────────────────────────────────────┐
@@ -246,7 +246,7 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 ```
 
 - **Greeting bubble:** `renderNameBubble()` wraps the header `<h1>` in the same `<dialog-bubble>` as the ATS version (section 6), so the secret messages and the `bubble-messages-complete` step work in both views. It runs unawaited from `render()` and captures the `<h1>` before awaiting, so the header paints immediately.
-- **Sidebar:** `background-color: var(--pretty-sidebar-bg)` plus a `repeating-linear-gradient` of 1px translucent white lines every 4px (pinstripe texture). Photo is `profile_pic.jpg`, `7.5rem × 10.5rem`, fully rounded ends (stadium shape), 5px white border.
+- **Sidebar:** `background-color: var(--pretty-sidebar-bg)` plus a `repeating-linear-gradient` of 1px translucent white lines every 4px (pinstripe texture). Photo is `profile_pic.jpg`, `7rem × 9.75rem`, fully rounded ends (stadium shape), 5px white border.
 - **Photo color toggle:** the photo ships in full color and sits inside a transparent `.photo-btn` button (so it is keyboard reachable). Clicking it toggles `.is-grayscale` (`filter: grayscale(1)`, `.3s` transition) and rewrites the button's `title` / `aria-label` between "Click for black and white" and "Click for color" (`pickLang`). The state is per page load and is not stored.
 - **Language sliders:** a 1px track with a round knob positioned at `left: var(--level)`, where `--level` is set per item from `proficiency` (`style.setProperty('--level', '85%')`). If `proficiency` is missing, only the name and level are shown.
 - **Themes** (component tokens on `:host`):
@@ -259,7 +259,7 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 
   Text color is `--pretty-ink: #1f1f1f` for all themes.
 - **Labels:** section titles come from `pickLang(english, spanish)`: About me / Sobre mí, Work experience / Experiencia laboral, Projects / Proyectos, Education / Educación, Skills / Habilidades, Languages / Idiomas. Education uses "of" / "de" between `type` and `title`.
-- **Responsive:** `@media screen and (max-width: 48rem)` drops `.pretty-body` to a single column (`grid-template-columns: 1fr`, no left padding), so the sidebar becomes full width instead of a 34% strip that cut off the photo and crushed the skill and language rows. The same block raises the body text to `10pt`, raises `.skill-keywords` and `.language-level` to `8.5pt`, and lets `.language-row` wrap. It is scoped to `screen` so the paper layout is untouched when printing (Letter is ~51rem wide and would otherwise match).
+- **Responsive:** `@media screen and (max-width: 48rem)` drops `.pretty-body` to a single column (`grid-template-columns: 1fr`, no left padding), so the sidebar becomes full width instead of a 34% strip that cut off the photo and crushed the skill and language rows. The same block raises the body text to `10pt`, raises `.skill-keywords` and `.language-level` to `8.5pt`, and lets `.language-row` wrap. It is scoped to `screen` so the paper layout is untouched when printing (A4 is ~49.6rem wide and would otherwise match).
 - **Print / PDF:** `print-color-adjust: exact` on `:host` (inherited) forces backgrounds, the pinstripes, and the dark bar to print even when the browser's "Background graphics" option is off. In print the sheet loses its drop shadow and uses `min-height: calc(var(--paper-h) - 1mm)` to avoid a blank second page; `article { break-inside: avoid }` keeps entries whole if content overflows.
 - **Icons:** Font Awesome 4.7 (`fa-envelope`, `fa-map-marker`, `fa-linkedin`, `fa-github`). The stylesheet is linked both in `index.html` (registers the `@font-face`, which does not work inside Shadow DOM) and inside the shadow root (provides the `.fa` classes).
 
@@ -321,11 +321,11 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 
 ## 9. Styling
 
-- **Global (`docs/main.css`):** CSS reset, page background (dark vertical gradient), print rules (`@page { size: letter portrait; margin: 0 }`, hide `fab-menu`), and design tokens:
+- **Global (`docs/main.css`):** CSS reset, page background (dark vertical gradient), print rules (`@page { size: A4 portrait; margin: 0 }`, no page background so the 1mm under the sheet stays white, hide `fab-menu`), and design tokens:
 
 | Token | Value | Used by |
 |---|---|---|
-| `--paper-w` / `--paper-h` | `215.9mm` / `279.4mm` (US Letter) | Both resumes |
+| `--paper-w` / `--paper-h` | `210mm` / `297mm` (A4) | Both resumes |
 | `--paper-padding` | `1cm` | ATS |
 | `--font-main` / `--font-main-size` | Crimson Pro stack / `12pt` | ATS |
 | `--font-title` | `Georgia, serif` | ATS headings |
@@ -333,7 +333,7 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 | `--standard-margin` | `.8rem` | ATS spacing |
 | `--blue` | `#499fff` | Dialog bubble |
 
-- **Print dialog:** `@page { size: letter portrait; margin: 0 }` is the only influence the site has over the browser's print UI. The **Headers and footers** checkbox (page title, URL, date, page numbers) is a per-browser user preference with no CSS or JS hook, so it cannot be unchecked from the page or from `window.print()`. Zero margins leave Chromium no band to draw them in, and every browser remembers the visitor's choice after the first print, so the README tells the reader to uncheck it once.
+- **Print dialog:** `@page { size: A4 portrait; margin: 0 }` is the only influence the site has over the browser's print UI. The **Headers and footers** checkbox (page title, URL, date, page numbers) is a per-browser user preference with no CSS or JS hook, so it cannot be unchecked from the page or from `window.print()`. Zero margins leave Chromium no band to draw them in, and every browser remembers the visitor's choice after the first print, so the README tells the reader to uncheck it once.
 - **Components** own their styles in a module-level `new CSSStyleSheet()` adopted by the shadow root. Component-only tokens are declared on `:host` with a component prefix (`--pretty-*`, `--menu-*`, `--bubble-bg`).
 - **Units:** `mm` for paper, `pt` for font sizes, `rem` for spacing and sizes, `px` only for hairlines, borders, and letter-spacing.
 
@@ -354,7 +354,7 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 - **`CLAUDE.md`:** project context and agent rules, loaded by Claude Code at session start.
 - **`.claude/rules/coding-standards.md`:** loaded automatically when Claude works on `docs/**/*.js|css|html`.
 - **`.claude/settings.json`:** denies reads of `docs/app_legacy/` so the legacy site stays out of the agent's context.
-- **`translate` skill (`.claude/skills/resumes-lang-validation/`):** when the user says "translate", the agent runs `scripts/compare-keys.ps1`, fixes `spanish.json` to mirror `english.json`'s structure, re-translates changed text (keeping technical terms in English and verbatim fields untouched), and reports typos found in the English source.
+- **`translate-cv` skill (`.claude/skills/translate-cv/`):** when the user says "translate", the agent runs `scripts/compare-keys.ps1`, fixes `spanish.json` to mirror `english.json`'s structure, re-translates changed text (keeping technical terms in English and verbatim fields untouched), and reports typos found in the English source.
 
 ## 13. Rebuild guide
 
@@ -366,7 +366,7 @@ To recreate the site from nothing, in this order:
 4. Build `<dialog-bubble>`, then `<simple-resume>` (sections 8.4, 8.1). Verify `/` and `/?lang=es` (served from `docs/`).
 5. Build `<pretty-resume>` with the layout, themes, photo toggle, responsive block, and print rules from section 8.2. Verify `?view=pretty` on desktop and at phone width.
 6. Build `<daily-verse>` (section 8.5) and `<matching-game>` (section 8.6).
-7. Build `<fab-menu>` (section 8.3) and `main.js` (section 5). Verify every menu button, that the pretty view always opens in the classic theme after reload, the verse modal on desktop and phone widths, the game unlock (clear `localStorage`, click the `?` twice for both hints, open the verse, read all bubble messages, 🎮 appears) and the board in landscape and portrait, and print preview (Letter, margins none) in both versions and both languages.
+7. Build `<fab-menu>` (section 8.3) and `main.js` (section 5). Verify every menu button, that the pretty view always opens in the classic theme after reload, the verse modal on desktop and phone widths, the game unlock (clear `localStorage`, click the `?` twice for both hints, open the verse, read all bubble messages, 🎮 appears) and the board in landscape and portrait, and print preview (A4, margins none) in both versions and both languages: each must be exactly one page with no scroll bar.
 8. Fill `<head>` in `index.html` (meta, Open Graph, Twitter, fonts, Font Awesome, JSON-LD) and load all modules in `<body>`.
 
 ## 14. Known limitations

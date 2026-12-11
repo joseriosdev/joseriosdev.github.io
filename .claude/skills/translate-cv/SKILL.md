@@ -1,9 +1,9 @@
 ---
-name: resumes-lang-validation
+name: translate-cv
 description: Compares docs/data/english.json (the source of truth) with docs/data/spanish.json and translates the English resume content into Spanish, keeping technical terms in English. Use when the user says "translate", or asks to compare, sync, or translate the resume JSON files.
 ---
 
-# Resume Language Validation ("translate")
+# Translate CV ("translate")
 
 `docs/data/english.json` is the source of truth. `docs/data/spanish.json` must be its faithful Spanish translation with the exact same structure. Never edit `docs/data/english.json`.
 
@@ -21,7 +21,7 @@ Task Progress:
 **1. Run the structure check** from the repo root:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .claude/skills/resumes-lang-validation/scripts/compare-keys.ps1
+powershell -ExecutionPolicy Bypass -File .claude/skills/translate-cv/scripts/compare-keys.ps1
 ```
 
 It reports:
@@ -48,9 +48,9 @@ It reports:
 - `basics.spoken_languages[].language`, `.proficiency`, and `.flag`
 - `skills[].keywords`, `projects[].tech_stack`, every `url`
 - `work[].company`, `work[].position`
-- `education[].institution`, `education[].title`, `education[].type`
+- `education[].institution`
 
-**Translate:** every other text field, such as `summary`, `highlights`, `description`, `category`, `level`, `location` inside `work`/`education`, `start_date`, `end_date`, and project `name` (keep brand names inside it: "Frontend Mentor Challenges" → "Desafíos de Frontend Mentor").
+**Translate:** every other text field, such as `summary`, `highlights`, `description`, `category`, `level`, `location` inside `work`/`education`, `start_date`, `end_date`, and project `name` (keep brand names inside it: "Frontend Mentor Challenges" → "Desafíos de Frontend Mentor"), and education `type` and `title`. Use the official Spanish name of a degree when there is one: SENA's "Associate Degree" of "Software Analysis and Development" is "Tecnólogo" en "Análisis y Desarrollo de Software". Technical terms in a title stay in English ("Bootcamp" of "Salesforce Development" → "Bootcamp" de "Desarrollo en Salesforce").
 
 ## Translation rules
 
