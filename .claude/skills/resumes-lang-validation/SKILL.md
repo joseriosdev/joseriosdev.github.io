@@ -21,7 +21,7 @@ Task Progress:
 **1. Run the structure check** from the repo root:
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .cursor/skills/resumes-lang-validation/scripts/compare-keys.ps1
+powershell -ExecutionPolicy Bypass -File .claude/skills/resumes-lang-validation/scripts/compare-keys.ps1
 ```
 
 It reports:

@@ -23,18 +23,18 @@ A hidden **Matching Pairs game** (12 tech-stack logos, 6×4 grid) unlocks once t
 - External resources loaded from CDNs: Google Fonts (Crimson Pro, Montserrat) and Font Awesome 4.7 (icons in the pretty version).
 - External APIs: `ipapi.co` (visitor location) and OpenWeatherMap (temperature) for the ATS greeting; OurManna for the daily verse. Bible Gateway is only linked to, never fetched.
 
-Coding conventions are mandatory and live in [`.cursor/rules/coding-standards.mdc`](.cursor/rules/coding-standards.mdc). Agent boundaries live in [`AGENTS.md`](AGENTS.md).
+Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md`](.claude/rules/coding-standards.md). Agent boundaries live in [`CLAUDE.md`](CLAUDE.md).
 
 ## 3. Directory structure
 
 ```
 /
-├── AGENTS.md                      Agent rules and project context
+├── CLAUDE.md                      Agent rules and project context (loaded by Claude Code)
 ├── ARCHITECTURE.md                This file
 ├── README.md                      Public description and feature checklist
-├── .cursorignore                  Hides docs/app_legacy/ from AI indexing
-├── .cursor/
-│   ├── rules/coding-standards.mdc JavaScript, CSS, and HTML standards
+├── .claude/
+│   ├── settings.json              Denies agent reads of docs/app_legacy/
+│   ├── rules/coding-standards.md  JavaScript, CSS, and HTML standards
 │   └── skills/resumes-lang-validation/
 │       ├── SKILL.md               "translate" skill: syncs spanish.json from english.json
 │       └── scripts/compare-keys.ps1  Structure check between both JSON files
@@ -351,8 +351,10 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 
 ## 12. AI agent tooling
 
-- **`.cursor/rules/coding-standards.mdc`:** applied automatically to `docs/**/*.js|css|html`.
-- **`translate` skill (`.cursor/skills/resumes-lang-validation/`):** when the user says "translate", the agent runs `scripts/compare-keys.ps1`, fixes `spanish.json` to mirror `english.json`'s structure, re-translates changed text (keeping technical terms in English and verbatim fields untouched), and reports typos found in the English source.
+- **`CLAUDE.md`:** project context and agent rules, loaded by Claude Code at session start.
+- **`.claude/rules/coding-standards.md`:** loaded automatically when Claude works on `docs/**/*.js|css|html`.
+- **`.claude/settings.json`:** denies reads of `docs/app_legacy/` so the legacy site stays out of the agent's context.
+- **`translate` skill (`.claude/skills/resumes-lang-validation/`):** when the user says "translate", the agent runs `scripts/compare-keys.ps1`, fixes `spanish.json` to mirror `english.json`'s structure, re-translates changed text (keeping technical terms in English and verbatim fields untouched), and reports typos found in the English source.
 
 ## 13. Rebuild guide
 

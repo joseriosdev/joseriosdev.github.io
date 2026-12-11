@@ -1,7 +1,8 @@
 ---
-description: JavaScript, CSS, and HTML coding standards for the resume app
-globs: docs/**/*.js,docs/**/*.css,docs/**/*.html
-alwaysApply: false
+paths:
+  - "docs/**/*.js"
+  - "docs/**/*.css"
+  - "docs/**/*.html"
 ---
 
 # Coding Standards

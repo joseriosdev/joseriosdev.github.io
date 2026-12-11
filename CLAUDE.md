@@ -36,5 +36,5 @@ It is optimized for **[Applicant Tracking Systems](https://en.wikipedia.org/wiki
 - **Dependency Tracking:** Do not add third-party npm packages without asking for user confirmation first.
 
 ## Other Rules:
-- For specific coding standards and guidelines, read the rule file at `.cursor/rules/coding-standards.mdc`.
+- For specific coding standards and guidelines, read the rule file at `.claude/rules/coding-standards.md`.
 - For how the site works (routing, components, data model, themes, print), read `ARCHITECTURE.md`. Keep it updated when that behavior changes.
