@@ -5,7 +5,7 @@
     "title": "Staff Engineer",
     "email": "joseriosdev@gmail.com",
     "phone": "+57 ???",
-    "summary": "Desarrollador de software con más de 5 años de experiencia en la industria de TI, especializado en Salesforce y .NET, y ampliando mis habilidades de frontend con TypeScript, React y Angular. Practico el desarrollo asistido por IA con Claude Code mediante flujos guiados por especificaciones y skills personalizadas, manteniendo siempre en mis manos la revisión, las pruebas y la responsabilidad del código. Con inglés fluido, soy un jugador de equipo activo con una sólida dedicación a compartir conocimiento, y creo soluciones y documentación clara que ayudan al negocio y a mis compañeros.",
+    "summary": "Desarrollador de software con más de 5 años de experiencia en la industria de TI, especializado en Salesforce y .NET, y ampliando mis habilidades de frontend con TypeScript, React, Angular, Vue y Svelte. Practico el desarrollo asistido por IA con Claude Code y Cursor mediante flujos guiados por especificaciones y skills personalizadas, manteniendo siempre en mis manos la revisión, las pruebas y la responsabilidad del código. Con inglés fluido y como jugador de equipo activo que hace coaching a sus compañeros, creo soluciones y documentación clara que ayudan al negocio y a mi equipo.",
     "location": { "city": "Barranquilla", "country_code": "CO" },
     "profiles": {
       "github": "https://github.com/joseriosdev",
@@ -24,7 +24,7 @@
     },
     {
       "category": "Frameworks",
-      "keywords": [".NET", "React", "Angular", "Web Components", "SASS", "Salesforce", "LWC"]
+      "keywords": [".NET", "React", "Angular", "Vue", "Svelte", "Web Components", "Salesforce", "LWC"]
     },
     {
       "category": "IA y Desarrollo Agéntico",
@@ -46,14 +46,14 @@
       "location": "Remoto",
       "start_date": "Nov. 3 2021",
       "end_date": "Presente",
-      "summary": "Formo parte de un equipo especializado que desarrolla plugins a medida para un ERP, adaptados a la lógica de negocio única de cada cliente. Este rol requiere adaptabilidad para responder a las demandas cambiantes de los clientes y mantener una comunicación constante con el equipo. Mis herramientas principales incluyen .NET Framework, Salesforce, SQL Server y JavaScript; también contribuyo a la documentación detallada de los proyectos para garantizar claridad y continuidad. He construido integraciones que usan REST APIs, EDI parsing y GraphQL APIs, incluyendo integraciones con otras bases de datos.",
+      "summary": "Formo parte de un equipo especializado que desarrolla plugins a medida para un ERP, adaptados a la lógica de negocio única de cada cliente. Este rol requiere adaptabilidad para responder a las demandas cambiantes de los clientes y mantener una comunicación constante con el equipo. Mis herramientas principales incluyen .NET Framework, Salesforce, SQL Server y JavaScript; también contribuyo a la documentación detallada de los proyectos para garantizar claridad y continuidad, hago coaching a los nuevos miembros del equipo y ayudé al equipo a adoptar herramientas de IA como Cursor. He construido integraciones que usan REST APIs, EDI parsing y GraphQL APIs, incluyendo integraciones con otras bases de datos.",
       "highlights": [
         "Diseñé una librería de logging personalizada para uso interno, reduciendo los tiempos de depuración y mejorando la observabilidad de las personalizaciones del sistema",
         "Incrementé la cobertura de código Apex al 85% mediante la implementación estratégica de unit tests",
         "Optimicé el rendimiento de consultas en SQL Server para soportar transacciones de alto volumen",
-        "Elaboré materiales de onboarding y capacité a nuevos empleados, logrando un aumento en la productividad y una mayor calidad del código",
         "Lideré la migración de REST a GraphQL utilizando .NET Framework, mediante el diseño e implementación de una nueva arquitectura",
-        "Creé proactivamente workshops para explicar procesos técnicos y lógica de negocio compleja"
+        "Hice coaching a ingenieros nuevos y junior con materiales de onboarding, mentoría 1:1 y workshops, mejorando su productividad y la calidad de su código",
+        "Impulsé la adopción del desarrollo asistido por IA con Cursor en el equipo, manteniendo la revisión de código y las pruebas en manos del desarrollador"
       ]
     }
   ],
@@ -64,16 +64,16 @@
       "url": "https://josechallenges.netlify.app/",
       "start_date": "Marzo 2021",
       "end_date": "Presente",
-      "summary": "Una colección de 17 desafíos de Frontend Mentor, del nivel Newbie al Intermediate, cada uno un proyecto independiente que practica una tecnología distinta: HTML/CSS/JS vanilla, Web Components, SASS, React con TypeScript y Angular. Es un laboratorio personal de arquitectura frontend, pruebas y accesibilidad, donde la IA actúa como mentor, no como atajo.",
+      "summary": "Una colección de 26 desafíos de Frontend Mentor, del nivel Newbie al Advanced, cada uno un proyecto independiente que practica una tecnología distinta: HTML/CSS/JS vanilla, Web Components, React, Angular, Vue, Svelte y SolidJS con TypeScript, Tailwind y SASS. Es un laboratorio personal de arquitectura frontend, pruebas y accesibilidad, donde la IA actúa como mentor, no como atajo.",
       "highlights": [
-        "Entregué 17 desafíos responsivos y accesibles en HTML/CSS/JS, Web Components, SASS, React con TypeScript y Angular",
-        "Construí un typing speed test en React 19 y TypeScript con un reducer puro, un timer sin desfase y estado derivado, probado con Vitest",
-        "Construí apps en Angular (calculadora, landing page de agencia) con servicios de temas, entrada por teclado, unit tests y pruebas E2E con Playwright",
+        "Entregué 26 desafíos responsivos y accesibles hasta el nivel Advanced en React, Angular, Vue, Svelte, SolidJS y Web Components",
+        "Construí apps en React y TypeScript: un explorador de REST Countries con React Router, un IP tracker con Leaflet y un juego basado en un reducer",
+        "Probé cada proyecto con build step con Vitest y pruebas end-to-end con Playwright, simulando las APIs externas",
         "Diseñé un flujo de IA con Claude Code: skills personalizadas convierten cada desafío en una spec, tickets y un commit por paso, y luego revisan y explican el código",
-        "Publiqué explicaciones del código de cada desafío para compartir conocimiento sobre conceptos, patrones y trade-offs",
+        "Publiqué una explicación del código de cada desafío sobre conceptos, patrones y trade-offs",
         "Colaboré con otros desarrolladores en desafíos de equipo para practicar la revisión de código y las habilidades blandas"
       ],
-      "tech_stack": ["TypeScript", "React", "Angular", "Web Components", "SASS", "Vite", "Vitest", "Playwright", "Claude Code"]
+      "tech_stack": ["TypeScript", "React", "Angular", "Vue", "Svelte", "SolidJS", "Tailwind", "Vitest", "Playwright", "Claude Code"]
     }
   ],
   "education": [

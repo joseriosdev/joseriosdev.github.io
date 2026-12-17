@@ -5,7 +5,7 @@
     "title": "Staff Engineer",
     "email": "joseriosdev@gmail.com",
     "phone": "+57 ???",
-    "summary": "Software Developer with over 5 years of experience in the IT industry, specialized in Salesforce and .NET technologies, and expanding my frontend skills with TypeScript, React and Angular. I practice AI-assisted development with Claude Code through spec-driven workflows and custom skills, always keeping code review, testing and ownership of the code in my hands. Fluent in English, an active team player with strong dedication to knowledge sharing, I create solutions and clear documentation that help the business and my teammates.",
+    "summary": "Software Developer with over 5 years of experience in the IT industry, specialized in Salesforce and .NET technologies, and expanding my frontend skills with TypeScript, React, Angular, Vue and Svelte. I practice AI-assisted development with Claude Code and Cursor through spec-driven workflows and custom skills, always keeping code review, testing and ownership of the code in my hands. Fluent in English and an active team player who coaches teammates, I create solutions and clear documentation that help the business and my team.",
     "location": { "city": "Barranquilla", "country_code": "CO" },
     "profiles": {
       "github": "https://github.com/joseriosdev",
@@ -24,7 +24,7 @@
     },
     {
       "category": "Frameworks",
-      "keywords": [".NET", "React", "Angular", "Web Components", "SASS", "Salesforce", "LWC"]
+      "keywords": [".NET", "React", "Angular", "Vue", "Svelte", "Web Components", "Salesforce", "LWC"]
     },
     {
       "category": "AI & Agentic Development",
@@ -46,14 +46,14 @@
       "location": "Remote",
       "start_date": "Nov. 3rd 2021",
       "end_date": "Present",
-      "summary": "I am part of a specialized team that develops custom plugins for an ERP, tailored to each client's unique business logic. This role requires adaptability to meet evolving client demands and maintaining consistent communication with the team. My primary tools include the .NET Framework, Salesforce, SQL Server and JavaScript; I also contribute to detailed project documentation to ensure clarity and continuity. I have built integrations that uses REST APIs, EDI parsing, and GraphQL APIs, including integration with other databases.",
+      "summary": "I am part of a specialized team that develops custom plugins for an ERP, tailored to each client's unique business logic. This role requires adaptability to meet evolving client demands and maintaining consistent communication with the team. My primary tools include the .NET Framework, Salesforce, SQL Server and JavaScript; I also contribute to detailed project documentation to ensure clarity and continuity, coach new team members, and helped the team adopt AI tools such as Cursor. I have built integrations that use REST APIs, EDI parsing, and GraphQL APIs, including integration with other databases.",
       "highlights": [
         "Architected a custom logging library for internal use, reducing debugging time and improving observability of system customizations",
         "Increased Apex code coverage to 85% through the strategic implementation of unit tests",
         "Optimized SQL Server query performance to support high-volume transactions",
-        "Produced onboarding materials and trained new employees, resulting in increased productivity and higher code quality",
         "Led a REST-to-GraphQL migration using .NET Framework by designing and implementing a new architecture",
-        "Proactively established workshops to explain complex technical business logic and processes"
+        "Coached new and junior engineers with onboarding materials, 1:1 mentoring and workshops, improving their productivity and code quality",
+        "Drove the team's adoption of AI-assisted development with Cursor, keeping code review and testing in the developer's hands"
       ]
     }
   ],
@@ -64,16 +64,16 @@
       "url": "https://josechallenges.netlify.app/",
       "start_date": "March 2021",
       "end_date": "Present",
-      "summary": "A collection of 17 Frontend Mentor challenges from Newbie to Intermediate level, each one a self-contained project that practices a different tech: vanilla HTML/CSS/JS, Web Components, SASS, React with TypeScript and Angular. It is a personal laboratory for frontend architecture, testing and accessibility, where AI acts as a mentor, not a shortcut.",
+      "summary": "A collection of 26 Frontend Mentor challenges from Newbie to Advanced level, each one a self-contained project that practices a different tech: vanilla HTML/CSS/JS, Web Components, React, Angular, Vue, Svelte and SolidJS with TypeScript, Tailwind and SASS. It is a personal laboratory for frontend architecture, testing and accessibility, where AI acts as a mentor, not a shortcut.",
       "highlights": [
-        "Delivered 17 responsive, accessible challenges in HTML/CSS/JS, Web Components, SASS, React with TypeScript and Angular",
-        "Built a React 19 and TypeScript typing speed test with a pure reducer, a drift-free timer and derived state, tested with Vitest",
-        "Built Angular apps (calculator, agency landing page) with theme services, keyboard input, unit tests and Playwright end-to-end tests",
+        "Delivered 26 responsive, accessible challenges up to Advanced level in React, Angular, Vue, Svelte, SolidJS and Web Components",
+        "Built React and TypeScript apps: a REST Countries explorer with React Router, an IP tracker with Leaflet and a reducer-driven game",
+        "Tested every build-step project with Vitest and Playwright end-to-end tests, mocking external APIs",
         "Designed an AI workflow with Claude Code: custom skills turn each challenge into a spec, tickets and one commit per step, then review and explain the code",
-        "Published code walkthroughs for every challenge to share knowledge on concepts, patterns and trade-offs",
+        "Published a code walkthrough for every challenge on concepts, patterns and trade-offs",
         "Collaborated with other developers on team challenges to practice code review and soft skills"
       ],
-      "tech_stack": ["TypeScript", "React", "Angular", "Web Components", "SASS", "Vite", "Vitest", "Playwright", "Claude Code"]
+      "tech_stack": ["TypeScript", "React", "Angular", "Vue", "Svelte", "SolidJS", "Tailwind", "Vitest", "Playwright", "Claude Code"]
     }
   ],
   "education": [

@@ -4,11 +4,11 @@ const SITE_URL = 'https://joseriosdev.github.io/';
 const TEXTS = Object.freeze({
     [KEYS.LANG_DEFAULT]: Object.freeze({
         title: 'Jose Rios | Staff Engineer · Salesforce & .NET',
-        description: 'Jose Rios, Staff Engineer in Barranquilla, Colombia, with 5+ years building Salesforce and .NET solutions, ERP plugins, and frontends in TypeScript, React, and Angular. יֵשׁוּעַ'
+        description: 'Jose Rios, Staff Engineer in Barranquilla, Colombia, with 5+ years building Salesforce and .NET solutions, ERP plugins, and frontends in TypeScript, React, Angular, and Vue. יֵשׁוּעַ'
     }),
     [KEYS.LANG_SPANISH]: Object.freeze({
         title: 'Jose Rios | Staff Engineer · Salesforce y .NET',
-        description: 'Jose Rios, Staff Engineer en Barranquilla, Colombia, con más de 5 años creando soluciones en Salesforce y .NET, plugins para ERP y frontends con TypeScript, React y Angular. יֵשׁוּעַ'
+        description: 'Jose Rios, Staff Engineer en Barranquilla, Colombia, con más de 5 años creando soluciones en Salesforce y .NET, plugins para ERP y frontends con TypeScript, React, Angular y Vue. יֵשׁוּעַ'
     })
 });
 
