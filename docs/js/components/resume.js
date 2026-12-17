@@ -1,6 +1,6 @@
-import KEYS from './constantKeys.js';
-import ApiCalls from './apiCalls.js';
-import GreetingBubble from './greetingBubble.js';
+import KEYS from '../constantKeys.js';
+import ApiCalls from '../apiCalls.js';
+import GreetingBubble from '../greetingBubble.js';
 
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(`

@@ -48,13 +48,14 @@ Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md
     │   ├── constantKeys.js        Shared string keys (KEYS)
     │   ├── apiCalls.js            All HTTP calls (ApiCalls)
     │   ├── greetingBubble.js      Builds the <dialog-bubble> both resumes put on the name
-    │   ├── cmp_resume.js          <simple-resume>  ATS version
-    │   ├── cmp_prettyResume.js    <pretty-resume>  pretty version
-    │   ├── cmp_floatingMenu.js    <fab-menu>       floating action menu
-    │   ├── cmp_dialogBubble.js    <dialog-bubble>  hover tooltip with messages
-    │   ├── cmp_dailyVerse.js      <daily-verse>    daily Bible verse modal
-    │   ├── cmp_matchingGame.js    <matching-game>  hidden matching pairs game
-    │   └── cmp_cvImporter.js      <cv-importer>    console-only CV importer modal
+    │   └── components/            One custom element per file
+    │       ├── resume.js          <simple-resume>  ATS version
+    │       ├── prettyResume.js    <pretty-resume>  pretty version
+    │       ├── floatingMenu.js    <fab-menu>       floating action menu
+    │       ├── dialogBubble.js    <dialog-bubble>  hover tooltip with messages
+    │       ├── dailyVerse.js      <daily-verse>    daily Bible verse modal
+    │       ├── matchingGame.js    <matching-game>  hidden matching pairs game
+    │       └── cvImporter.js      <cv-importer>    console-only CV importer modal
     ├── data/
     │   ├── english.json           Resume content, source of truth
     │   └── spanish.json           Spanish translation, same structure
@@ -88,8 +89,8 @@ Production is GitHub Pages at `https://joseriosdev.github.io/`, published from t
 
 ## 5. Boot sequence and routing
 
-1. The browser loads `docs/index.html`. `<body>` contains only module scripts: `main.js`, `cmp_floatingMenu.js`, `cmp_dialogBubble.js`, `cmp_resume.js`, `cmp_prettyResume.js`, `cmp_dailyVerse.js`, `cmp_matchingGame.js`, `cmp_cvImporter.js`.
-2. Each `cmp_*.js` module registers its custom element with `customElements.define`.
+1. The browser loads `docs/index.html`. `<body>` contains only module scripts: `js/main.js`, then every component from `js/components/`: `floatingMenu.js`, `dialogBubble.js`, `resume.js`, `prettyResume.js`, `dailyVerse.js`, `matchingGame.js`, `cvImporter.js`.
+2. Each `components/*.js` module registers its custom element with `customElements.define`.
 3. Module scripts are deferred, so all elements are defined before `DOMContentLoaded`. On that event (and on `popstate`), `main.js` runs `router()`.
 4. `router()`:
    - Reads `lang` and `view` from the query string, validating each against `KEYS` (invalid values fall back to the defaults). The theme is always `KEYS.THEME_DEFAULT` (`classic`, orange) on load; it is not restored from `localStorage`.
@@ -215,7 +216,7 @@ Dates are display strings, not ISO dates (`"Nov. 3rd 2021"`, `"Present"`). Field
 
 All components follow the same lifecycle: `constructor` attaches an open shadow root, adopts a module-level `CSSStyleSheet`, sets state, and writes a static HTML shell; `connectedCallback` reads attributes, loads data, and binds events. Anything coming from JSON or APIs is inserted with `createElement` + `textContent`, never interpolated into HTML strings.
 
-### 8.1 `<simple-resume>` (ATS version), `cmp_resume.js`
+### 8.1 `<simple-resume>` (ATS version), `components/resume.js`
 
 - **Attributes:** `resume-lang` (`en` / `es`). Ignores `theme`.
 - **Property:** `resumeData`, set by `main.js` for an imported CV. When present, it is rendered instead of fetching `./data/`, and the greeting bubble is skipped (it belongs to the site owner).
@@ -225,7 +226,7 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 - **Greeting bubble:** `renderHeader` appends the name as a plain `<h1>`, fills the rest of the header, then awaits `GreetingBubble.create()` (section 6) and swaps the `<h1>` into the returned `<dialog-bubble>` with `replaceWith`. The header text is therefore never blocked by the location and weather APIs; only the bubble arrives late.
 - **Print:** links lose underline, and the sheet uses `min-height: calc(var(--paper-h) - 1mm)` to avoid a blank second page. The floating menu is hidden by `main.css`.
 
-### 8.2 `<pretty-resume>` (pretty version), `cmp_prettyResume.js`
+### 8.2 `<pretty-resume>` (pretty version), `components/prettyResume.js`
 
 - **Attributes:** `resume-lang` (`en` / `es`), `theme` (`classic` / `mono` / `blue`). Changing `theme` restyles instantly through `:host([theme="..."])` selectors; no re-render. `photo` (object URL) is read only for an imported CV.
 - **Property:** `resumeData`, as in the ATS version. An imported CV shows its uploaded picture, or hides the photo frame when there is none, and never shows the greeting bubble. Empty contact items, sections, and fields are hidden the same way as in the ATS version.
@@ -272,7 +273,7 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 - **Print / PDF:** `print-color-adjust: exact` on `:host` (inherited) forces backgrounds, the pinstripes, and the dark bar to print even when the browser's "Background graphics" option is off. In print the sheet loses its drop shadow and uses `min-height: calc(var(--paper-h) - 1mm)` to avoid a blank second page; `article { break-inside: avoid }` keeps entries whole if content overflows.
 - **Icons:** Font Awesome 4.7 (`fa-envelope`, `fa-map-marker`, `fa-linkedin`, `fa-github`). The stylesheet is linked both in `index.html` (registers the `@font-face`, which does not work inside Shadow DOM) and inside the shadow root (provides the `.fa` classes).
 
-### 8.3 `<fab-menu>` (floating action menu), `cmp_floatingMenu.js`
+### 8.3 `<fab-menu>` (floating action menu), `components/floatingMenu.js`
 
 - **Attributes:** `menu-lang`, `menu-view`.
 - **Public methods** (called by `main.js` before mounting): `setMenuView(view)`, `setMenuLanguage(lang)`.
@@ -294,13 +295,13 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 - **Positioning detail:** the daily verse button is pulled down next to the main button with `bottom: calc((gap + size) * -N - diff * .5)`, where `N` is its slot index: 4 in the ATS view, 5 when the theme button is visible (`.theme-btn:not([hidden]) ~ .daily-verse-btn`). The game button uses the same formula one slot further (5 / 6) with `right: calc((size + gap) * 2)`. Both left-side buttons show their tooltip above instead of to the left. The theme button keeps its slot 4 in the flow (so those indexes still hold) but is moved to the diagonal with `right: calc(size + gap)` and `bottom: calc((gap + size) * -3)`, landing one slot left of the column and level with the save button; it slides in diagonally (`translate(1.875rem, 1.875rem)` when closed).
 - **Print:** hidden (`fab-menu { display: none }` in `main.css`).
 
-### 8.4 `<dialog-bubble>`, `cmp_dialogBubble.js`
+### 8.4 `<dialog-bubble>`, `components/dialogBubble.js`
 
 - **Attributes:** `avatar` (image URL), `greeting` (bubble title), `messages` (JSON array of strings), `title` (native tooltip). Slot: the element it decorates (the `<h1>` name). Both resume versions build it through `GreetingBubble.create()` (section 6); the attributes must be set before it enters the DOM, since `connectedCallback` reads `messages` only once.
 - **Behavior:** on host hover, a dark translucent bubble with a top arrow fades in below the slotted content, showing the avatar, the greeting, the current message, ‹ › navigation buttons, and an `n / total` counter. Navigation plays a roulette sound (`docs/app_legacy/assets/roulette-wheel-spin-single.mp3`).
 - **Completion event:** the first time the counter reaches the last message, it dispatches `bubble-messages-complete` with `bubbles: true, composed: true` so it crosses the resume's shadow boundary. Both versions mount the bubble, so the secret step can be completed in either one.
 
-### 8.5 `<daily-verse>` (daily Bible verse modal), `cmp_dailyVerse.js`
+### 8.5 `<daily-verse>` (daily Bible verse modal), `components/dailyVerse.js`
 
 - **Attributes:** `verse-lang` (`en` / `es`).
 - **Public methods:** `open()` (called by `main.js` when the menu dispatches `daily-verse-open`), `close()`.
@@ -314,7 +315,7 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 - **Responsive:** centered card `min(34rem, 100vw - 2rem)` wide with a slide-up fade-in. At `max-width: 30rem` it becomes a bottom sheet: full width, rounded top corners, max 85% of the viewport height, full-width button.
 - **Print:** hidden (`daily-verse { display: none }` in `main.css`).
 
-### 8.6 `<matching-game>` (hidden matching pairs game), `cmp_matchingGame.js`
+### 8.6 `<matching-game>` (hidden matching pairs game), `components/matchingGame.js`
 
 - **Unlock flow:** clicking 📜 sets `SECRET_VERSE_SEEN`; reaching the last greeting-bubble message sets `SECRET_MESSAGES_SEEN` (section 8.4). Order does not matter. When both are set, `<fab-menu>` turns the `?` mystery button into 🎮, plays `done-sound.mp3`, and pulses the main button once.
 - **Attributes:** `game-lang` (`en` / `es`).
@@ -328,7 +329,7 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 - **Responsive:** 6 columns × 4 rows by default; 4 × 6 on portrait screens up to `48rem`. The board width is capped by viewport height (`min(100%, (100dvh - 11rem) * 1.5)`, or `* 2 / 3` in portrait) so all 24 square cards fit without scrolling. Gaps and the `</>` size use `clamp()`. `prefers-reduced-motion` disables the flip and match animations.
 - **Print:** hidden (`matching-game { display: none }` in `main.css`).
 
-### 8.7 `<cv-importer>` (console-only CV importer), `cmp_cvImporter.js`
+### 8.7 `<cv-importer>` (console-only CV importer), `components/cvImporter.js`
 
 - **Entry point:** no button or link opens it. `main.js` sets `window.importCv = () => importerElmt.open()`; run `importCv()` in the browser's developer tools console.
 - **Attributes:** `importer-lang` (`en` / `es`) for the UI strings.

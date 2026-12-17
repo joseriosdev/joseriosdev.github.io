@@ -1,5 +1,5 @@
-import KEYS from './constantKeys.js';
-import ApiCalls from './apiCalls.js';
+import KEYS from '../constantKeys.js';
+import ApiCalls from '../apiCalls.js';
 
 const BIBLE_GATEWAY_URL = 'https://www.biblegateway.com/passage/';
 const SPANISH_VERSION = 'NTV';

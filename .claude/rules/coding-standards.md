@@ -14,7 +14,7 @@ Vanilla HTML, CSS, and JavaScript only. These standards do not apply to `docs/ap
 ES modules, no TypeScript, no React, no bundler, no npm packages.
 
 ### Files
-- One custom element per file. Name component files `cmp_<camelCase>.js`.
+- One custom element per file. Component files live in `docs/js/components/` and are named `<camelCase>.js` (no prefix). Shared modules (`main.js`, `constantKeys.js`, `apiCalls.js`, `greetingBubble.js`) stay in `docs/js/` and components import them with `../`.
 - Class names are PascalCase. Custom element tags are kebab-case.
 - Register the element at the bottom of its file with `customElements.define`.
 - Shared string keys go in `constantKeys.js` as `export default Object.freeze({ ... })` and are imported as `KEYS`. Do not hardcode `'en'`, `'es'`, or `'lang'`.
@@ -122,14 +122,14 @@ Plain HTML5. No templating engines.
 - Load every script as a module with a relative path:
 
 ```html
-<script type="module" src="./js/cmp_resume.js"></script>
+<script type="module" src="./js/components/resume.js"></script>
 ```
 
 - Group `<head>` content in this order, each group opened by an uppercase comment: `<!--BASICS-->` (meta, `charset` first), `<!--OPEN GRAPH-->`, `<!--TWITTER/X-->`, `<!--TITLE-->`, `<!--ICONS AND STYLESHEETS-->`, `<!--STRUCTURED DATA-->` (`application/ld+json`).
 - Keep the structured data and the meta descriptions consistent with `docs/data/english.json` (name, job title, location, profiles).
 
 ### Paths
-- Paths are relative to `docs/index.html`, also inside component files (the browser resolves them from the document, not the script).
+- Paths are relative to `docs/index.html`, also inside component files (the browser resolves them from the document, not the script). The exception is `import` specifiers, which resolve from the module file itself (`../constantKeys.js` from `components/`).
 - Media comes from `./public/images/` and `./public/audio/`. Resume data comes from `./data/`.
 - Social preview images (`og:image`, `twitter:image`) must be absolute `https://` URLs.
 

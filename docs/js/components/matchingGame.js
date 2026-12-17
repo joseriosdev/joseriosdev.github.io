@@ -1,4 +1,4 @@
-import KEYS from './constantKeys.js';
+import KEYS from '../constantKeys.js';
 
 const LOGOS_PATH = './public/images/game/';
 const FLIP_BACK_DELAY_MS = 800;

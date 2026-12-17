@@ -1,4 +1,4 @@
-import KEYS from './constantKeys.js';
+import KEYS from '../constantKeys.js';
 
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(`

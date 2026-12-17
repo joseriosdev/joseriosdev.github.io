@@ -1,4 +1,4 @@
-import KEYS from './constantKeys.js';
+import KEYS from '../constantKeys.js';
 
 const MAX_TEXT_FILE_BYTES = 1024 * 1024;
 const TEXT_EXTENSIONS = Object.freeze(['txt', 'md']);
