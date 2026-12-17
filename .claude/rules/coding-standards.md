@@ -126,7 +126,7 @@ Plain HTML5. No templating engines.
 ```
 
 - Group `<head>` content in this order, each group opened by an uppercase comment: `<!--BASICS-->` (meta, `charset` first), `<!--OPEN GRAPH-->`, `<!--TWITTER/X-->`, `<!--TITLE-->`, `<!--ICONS AND STYLESHEETS-->`, `<!--STRUCTURED DATA-->` (`application/ld+json`).
-- Keep the structured data and the meta descriptions consistent with `docs/data/english.json` (name, job title, location, profiles).
+- Keep the structured data, the meta descriptions, the per-language texts in `docs/js/pageMeta.js`, and `docs/sitemap.xml` (`lastmod`) consistent with `docs/data/english.json` (name, job title, location, profiles).
 
 ### Paths
 - Paths are relative to `docs/index.html`, also inside component files (the browser resolves them from the document, not the script). The exception is `import` specifiers, which resolve from the module file itself (`../constantKeys.js` from `components/`).

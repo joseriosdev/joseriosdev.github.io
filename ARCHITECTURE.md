@@ -42,12 +42,15 @@ Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md
 │       └── scripts/compare-keys.ps1  Structure check between both JSON files
 └── docs/                          The published site (GitHub Pages source folder)
     ├── index.html                 The only page of the app (entry point)
+    ├── robots.txt                 Allows every crawler and points to the sitemap
+    ├── sitemap.xml                The English and Spanish URLs, with hreflang alternates
     ├── main.css                   Global styles and design tokens
     ├── js/
     │   ├── main.js                Router: reads URL, mounts elements
     │   ├── constantKeys.js        Shared string keys (KEYS)
     │   ├── apiCalls.js            All HTTP calls (ApiCalls)
     │   ├── greetingBubble.js      Builds the <dialog-bubble> both resumes put on the name
+    │   ├── pageMeta.js            Per-language title, meta description, and canonical URL
     │   └── components/            One custom element per file
     │       ├── resume.js          <simple-resume>  ATS version
     │       ├── prettyResume.js    <pretty-resume>  pretty version
@@ -102,7 +105,7 @@ Production is GitHub Pages at `https://joseriosdev.github.io/`, published from t
    - Wires the resume's `bubble-messages-complete` event (bubbled and composed out of `<dialog-bubble>`) to `menuBtnElmt.completeSecretStep(KEYS.SECRET_MESSAGES_SEEN)`.
    - Creates `<daily-verse>` with `verse-lang` and `<matching-game>` with `game-lang`.
    - Creates `<cv-importer>` with `importer-lang`, wires its `cv-imported` event to `showImportedCv()`, and points `window.importCv` at its `open()`.
-   - If a CV was imported (module variable `importedCv`, section 8.7), sets `resumeElmt.resumeData` to the imported resume for the active language, the `photo` attribute to the uploaded picture's object URL, the `in-memory-data` attribute on `<fab-menu>`, and `document.title` to `name | title` (the print dialog names the PDF after it). Otherwise `document.title` is restored to the original.
+   - If a CV was imported (module variable `importedCv`, section 8.7), sets `resumeElmt.resumeData` to the imported resume for the active language, the `photo` attribute to the uploaded picture's object URL, the `in-memory-data` attribute on `<fab-menu>`, and `document.title` to `name | title` (the print dialog names the PDF after it). Before that, `PageMeta.apply(lang)` sets the title, meta description, and canonical URL for the language (section 11).
    - Saves the language and theme to `localStorage`, then appends the resume, the menu, the verse modal, the game modal, and the importer to `<body>`.
 
 ### URL parameters
@@ -366,11 +369,18 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 - Resume content comes from the matching JSON file. UI strings (section titles, menu labels, greeting messages) are inline ternaries in the components (`this.isSpanish ? ... : ...` or `pickLang`).
 - The active language is stored on the component (`this.isSpanish`), in `localStorage` (`current_lang`), and in `<html lang>`.
 
-## 11. ATS rules (ATS version)
+## 11. ATS rules and SEO
 
 - All resume text is real DOM text in reading order: no text in images, pseudo-elements, or icon-only elements.
 - Semantic structure: one `<main>`, a `<section>` per block, `<article>` per entry, headings `h1` (name) → `h2` (sections) → `h3` (entries) → `h4` (details), highlights in `<ul>`.
-- Social and preview metadata in `<head>`: description, Open Graph, Twitter card, and `schema.org/Person` JSON-LD kept consistent with `docs/data/english.json`.
+- Social and preview metadata in `<head>`: description, Open Graph (`og:type` `profile`, locales `en_US` / `es_CO`, image size and alt), Twitter `summary` card (the photo is square, 400×400), and `schema.org/ProfilePage` JSON-LD whose `mainEntity` is the `Person` (job, employer, schools, languages, skills), kept consistent with `docs/data/english.json`.
+
+### SEO
+
+- **Two indexable URLs:** `/` (English) and `/?lang=es` (Spanish). `index.html` declares `hreflang` alternates for both plus `x-default`, and `sitemap.xml` lists both with the same alternates. `robots.txt` allows everything and links the sitemap.
+- **Canonical per language:** the static `<link rel="canonical">` points to `/`. `PageMeta.apply(lang)` (`pageMeta.js`, run by `router()`) rewrites it to the URL of the active language, and also sets the localized `<title>` and meta description, since Google renders the JavaScript. The pretty view always canonicalizes to the ATS URL of its language because it repeats the same content.
+- **Crawlers that do not run JavaScript** (social previews) only see the static English head, so the Open Graph and Twitter tags stay in English.
+- When the resume content changes, update the static head, the JSON-LD, the texts in `pageMeta.js`, and `lastmod` in `sitemap.xml`.
 
 ## 12. AI agent tooling
 

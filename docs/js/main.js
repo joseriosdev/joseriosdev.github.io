@@ -1,6 +1,6 @@
 import KEYS from './constantKeys.js';
+import PageMeta from './pageMeta.js';
 
-const ORIGINAL_TITLE = document.title;
 // A CV imported through importCv() lives only in memory: { resumes: { en, es }, photoUrl }. A reload drops it.
 let importedCv = null;
 
@@ -39,7 +39,7 @@ function router()
     gameElmt.setAttribute('game-lang', lang);
     importerElmt.setAttribute('importer-lang', lang);
     importerElmt.addEventListener(KEYS.EVENT_CV_IMPORTED, event => showImportedCv(event.detail));
-    document.title = ORIGINAL_TITLE;
+    PageMeta.apply(lang);
 
     if (importedCv)
     {
