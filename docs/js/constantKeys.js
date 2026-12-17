@@ -14,5 +14,6 @@ export default Object.freeze({
     EVENT_THEME_CHANGE: 'theme-change',
     EVENT_DAILY_VERSE_OPEN: 'daily-verse-open',
     EVENT_BUBBLE_COMPLETE: 'bubble-messages-complete',
-    EVENT_GAME_OPEN: 'game-open'
+    EVENT_GAME_OPEN: 'game-open',
+    EVENT_CV_IMPORTED: 'cv-imported'
 });

@@ -67,6 +67,7 @@ sheet.replaceSync(`
 `);
 
 const createTextElmt = (tagName, text) => Object.assign(document.createElement(tagName), { textContent: text });
+const formatDates = (startDate, endDate) => [startDate, endDate].filter(Boolean).join(' - ');
 
 class SimpleResume extends HTMLElement
 {
@@ -76,6 +77,8 @@ class SimpleResume extends HTMLElement
         this.attachShadow({ mode: 'open' });
         this.shadowRoot.adoptedStyleSheets = [sheet];
         this.isSpanish = false;
+        // Set by main.js for a CV imported in memory; otherwise the data comes from ./data/.
+        this.resumeData = null;
         this.shadowRoot.innerHTML = `
           <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
           <main>
@@ -83,12 +86,7 @@ class SimpleResume extends HTMLElement
               <div id="name"></div>
 
               <p id="title"></p>
-              <p>
-                <span id="location"></span> |
-                <a href="#" target="_blank" rel="noopener noreferrer" id="email"></a> |
-                <a href="#" target="_blank" rel="noopener noreferrer" id="linkedin"></a> |
-                <a href="#" target="_blank" rel="noopener noreferrer" id="github"></a>
-              </p>
+              <p id="contact"></p>
             </section>
 
             <section id="experience"></section>
@@ -105,7 +103,7 @@ class SimpleResume extends HTMLElement
 
         try
         {
-            const data = await ApiCalls.getResumeData(this.isSpanish);
+            const data = this.resumeData || await ApiCalls.getResumeData(this.isSpanish);
             this.render(data);
         }
         catch (error)
@@ -127,27 +125,31 @@ class SimpleResume extends HTMLElement
     {
         const nameElmt = this.shadowRoot.getElementById('name');
         const nameHeadingElmt = createTextElmt('h1', basics.name);
-        const titleElmt = this.shadowRoot.getElementById('title');
-        const locationElmt = this.shadowRoot.getElementById('location');
-        const emailElmt = this.shadowRoot.getElementById('email');
-        const linkedinElmt = this.shadowRoot.getElementById('linkedin');
-        const githubElmt = this.shadowRoot.getElementById('github');
+        const contactElmt = this.shadowRoot.getElementById('contact');
+        const location = [basics.location.city, basics.location.country_code].filter(Boolean).join(', ');
+        const createLinkElmt = (text, href, title) => Object.assign(document.createElement('a'), {
+            textContent: text,
+            href,
+            title,
+            target: '_blank',
+            rel: 'noopener noreferrer'
+        });
+        const contactParts = [
+            location,
+            basics.email && createLinkElmt(basics.email, `mailto:${basics.email}`,
+                this.isSpanish ? `Enviar email a ${basics.name}` : `Send email to ${basics.name}`),
+            basics.profiles.linkedin && createLinkElmt(basics.profiles.linkedin.replace(/^https?:\/\/(www\.)?/, ''), basics.profiles.linkedin,
+                this.isSpanish ? `Abrir LinkedIn de ${basics.name}` : `Open ${basics.name}'s LinkedIn`),
+            basics.profiles.github && createLinkElmt(basics.profiles.github.replace(/^https?:\/\//, ''), basics.profiles.github,
+                this.isSpanish ? `Abrir GitHub de ${basics.name}` : `Open ${basics.name}'s GitHub`)
+        ].filter(Boolean);
 
         nameElmt.append(nameHeadingElmt);
-        titleElmt.textContent = basics.title;
-        locationElmt.textContent = `${basics.location.city}, ${basics.location.country_code}`;
+        this.shadowRoot.getElementById('title').textContent = basics.title;
+        contactParts.forEach((part, index) => contactElmt.append(index === 0 ? '' : ' | ', part));
 
-        emailElmt.textContent = basics.email;
-        emailElmt.href = `mailto:${basics.email}`;
-        emailElmt.title = this.isSpanish ? `Enviar email a ${basics.name}` : `Send email to ${basics.name}`;
-
-        linkedinElmt.textContent = basics.profiles.linkedin.replace('https://www.', '');
-        linkedinElmt.href = basics.profiles.linkedin;
-        linkedinElmt.title = this.isSpanish ? `Abrir LinkedIn de ${basics.name}` : `Open ${basics.name}'s LinkedIn`;
-
-        githubElmt.textContent = basics.profiles.github.replace('https://', '');
-        githubElmt.href = basics.profiles.github;
-        githubElmt.title = this.isSpanish ? `Abrir GitHub de ${basics.name}` : `Open ${basics.name}'s GitHub`;
+        // The greeting bubble and its avatar belong to the site owner, not to an imported CV.
+        if (this.resumeData) return;
 
         const bubbleElmt = await GreetingBubble.create(this.isSpanish);
         nameHeadingElmt.replaceWith(bubbleElmt);
@@ -157,6 +159,7 @@ class SimpleResume extends HTMLElement
     renderExperience(jobs)
     {
         const sectionElmt = this.shadowRoot.getElementById('experience');
+        if (!jobs.length) return;
         sectionElmt.innerHTML = this.isSpanish
             ? '<h2 title="5+ años"><span>E</span>XPERIENCIA</h2>'
             : '<h2 title="5+ years"><span>E</span>XPERIENCE</h2>';
@@ -174,7 +177,7 @@ class SimpleResume extends HTMLElement
             positionRowElmt.classList.add('flex-btwn');
             positionRowElmt.append(
                 createTextElmt('h3', job.position),
-                createTextElmt('p', `${job.start_date} - ${job.end_date}`)
+                createTextElmt('p', formatDates(job.start_date, job.end_date))
             );
 
             companyRowElmt.classList.add('flex-btwn');
@@ -192,6 +195,7 @@ class SimpleResume extends HTMLElement
     renderProjects(projects)
     {
         const sectionElmt = this.shadowRoot.getElementById('projects');
+        if (!projects.length) return;
         sectionElmt.innerHTML = this.isSpanish ? '<h2><span>P</span>ROYECTOS</h2>' : '<h2><span>P</span>ROJECTS</h2>';
 
         projects.forEach(proj =>
@@ -205,15 +209,18 @@ class SimpleResume extends HTMLElement
 
             headerElmt.classList.add('flex-btwn');
             projNameElmt.classList.add('inline');
-            projNameElmt.append(Object.assign(document.createElement('a'), {
-                textContent: proj.name,
-                href: proj.url,
-                target: '_blank',
-                rel: 'noopener noreferrer',
-                title: this.isSpanish ? `Ir a ${proj.name}` : `Go to ${proj.name}`
-            }));
-            titleElmt.append(projNameElmt, ' | ', createTextElmt('em', proj.tech_stack.join(', ')));
-            datesElmt.append(createTextElmt('p', `${proj.start_date} - ${proj.end_date}`));
+            projNameElmt.append(proj.url
+                ? Object.assign(document.createElement('a'), {
+                    textContent: proj.name,
+                    href: proj.url,
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                    title: this.isSpanish ? `Ir a ${proj.name}` : `Go to ${proj.name}`
+                })
+                : proj.name);
+            titleElmt.append(projNameElmt);
+            if (proj.tech_stack.length) titleElmt.append(' | ', createTextElmt('em', proj.tech_stack.join(', ')));
+            datesElmt.append(createTextElmt('p', formatDates(proj.start_date, proj.end_date)));
             headerElmt.append(titleElmt, datesElmt);
 
             highlightsElmt.append(...proj.highlights.map(highlight => createTextElmt('li', highlight)));
@@ -226,6 +233,7 @@ class SimpleResume extends HTMLElement
     {
         const sectionElmt = this.shadowRoot.getElementById('skills');
         const articleElmt = document.createElement('article');
+        if (!skills.length) return;
         sectionElmt.innerHTML = this.isSpanish
             ? '<h2 title="Desarrollador FullStack"><span>H</span>ABILIDADES <span>T</span>ÉCNICAS</h2>'
             : '<h2 title="FullStack Dev"><span>T</span>ECHNICAL <span>S</span>KILLS</h2>';
@@ -244,6 +252,7 @@ class SimpleResume extends HTMLElement
     {
         const sectionElmt = this.shadowRoot.getElementById('education');
         const ofWord = this.isSpanish ? 'de' : 'of';
+        if (!education.length) return;
         sectionElmt.innerHTML = this.isSpanish ? '<h2><span>E</span>DUCACIÓN</h2>' : '<h2><span>E</span>DUCATION</h2>';
 
         education.forEach(study =>
@@ -258,8 +267,8 @@ class SimpleResume extends HTMLElement
             headerElmt.append(createTextElmt('h3', study.institution), createTextElmt('p', study.location));
 
             footerElmt.classList.add('flex-btwn');
-            degreeElmt.append(createTextElmt('em', `${study.type} ${ofWord} ${study.title}`));
-            datesElmt.append(createTextElmt('em', `${study.start_date} - ${study.end_date}`));
+            degreeElmt.append(createTextElmt('em', [study.type, study.title].filter(Boolean).join(` ${ofWord} `)));
+            datesElmt.append(createTextElmt('em', formatDates(study.start_date, study.end_date)));
             footerElmt.append(degreeElmt, datesElmt);
 
             articleElmt.append(headerElmt, footerElmt);

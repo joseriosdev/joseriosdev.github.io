@@ -138,6 +138,8 @@ sheet.replaceSync(`
 
   .about { text-align: justify; }
 
+  [hidden] { display: none; }
+
   ul { padding-left: 1.1rem; }
   li + li { margin-top: .15rem; }
 
@@ -264,6 +266,7 @@ const createTextElmt = (tagName, text, className = '') =>
     if (className) elmt.className = className;
     return elmt;
 };
+const formatDates = (startDate, endDate) => [startDate, endDate].filter(Boolean).join(' - ');
 
 class PrettyResume extends HTMLElement
 {
@@ -273,6 +276,8 @@ class PrettyResume extends HTMLElement
         this.attachShadow({ mode: 'open' });
         this.shadowRoot.adoptedStyleSheets = [sheet];
         this.isSpanish = false;
+        // Set by main.js for a CV imported in memory; otherwise the data comes from ./data/.
+        this.resumeData = null;
         this.shadowRoot.innerHTML = `
           <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css">
           <main>
@@ -282,16 +287,16 @@ class PrettyResume extends HTMLElement
             </header>
 
             <ul class="contact-bar">
-              <li><i class="fa fa-envelope" aria-hidden="true"></i><a href="#" id="email"></a></li>
-              <li><i class="fa fa-map-marker" aria-hidden="true"></i><span id="location"></span></li>
-              <li><i class="fa fa-linkedin" aria-hidden="true"></i><a href="#" target="_blank" rel="noopener noreferrer" id="linkedin"></a></li>
-              <li><i class="fa fa-github" aria-hidden="true"></i><a href="#" target="_blank" rel="noopener noreferrer" id="github"></a></li>
+              <li id="email-item"><i class="fa fa-envelope" aria-hidden="true"></i><a href="#" id="email"></a></li>
+              <li id="location-item"><i class="fa fa-map-marker" aria-hidden="true"></i><span id="location"></span></li>
+              <li id="linkedin-item"><i class="fa fa-linkedin" aria-hidden="true"></i><a href="#" target="_blank" rel="noopener noreferrer" id="linkedin"></a></li>
+              <li id="github-item"><i class="fa fa-github" aria-hidden="true"></i><a href="#" target="_blank" rel="noopener noreferrer" id="github"></a></li>
             </ul>
 
             <div class="pretty-body">
               <aside class="sidebar">
                 <section id="education"></section>
-                <div class="photo-frame">
+                <div class="photo-frame" id="photo-frame">
                   <button class="photo-btn" id="photo-btn">
                     <img class="photo" id="photo" alt="">
                   </button>
@@ -316,7 +321,7 @@ class PrettyResume extends HTMLElement
 
         try
         {
-            const data = await ApiCalls.getResumeData(this.isSpanish);
+            const data = this.resumeData || await ApiCalls.getResumeData(this.isSpanish);
             this.render(data);
         }
         catch (error)
@@ -333,7 +338,8 @@ class PrettyResume extends HTMLElement
     render(data)
     {
         this.renderHeader(data.basics);
-        this.renderNameBubble();
+        // The greeting bubble and its avatar belong to the site owner, not to an imported CV.
+        if (!this.resumeData) this.renderNameBubble();
         this.renderAbout(data.basics.summary);
         this.renderExperience(data.work);
         this.renderProjects(data.projects);
@@ -354,16 +360,23 @@ class PrettyResume extends HTMLElement
         this.shadowRoot.getElementById('first-name').textContent = firstName;
         this.shadowRoot.getElementById('last-name').textContent = lastNames.join(' ');
         this.shadowRoot.getElementById('job-title').textContent = basics.title;
-        this.shadowRoot.getElementById('location').textContent = `${basics.location.city}, ${basics.location.country_code}`;
+        this.shadowRoot.getElementById('location').textContent = [basics.location.city, basics.location.country_code].filter(Boolean).join(', ');
 
         emailElmt.textContent = basics.email;
         emailElmt.href = `mailto:${basics.email}`;
-        linkedinElmt.textContent = basics.profiles.linkedin.replace('https://www.', '');
+        linkedinElmt.textContent = basics.profiles.linkedin.replace(/^https?:\/\/(www\.)?/, '');
         linkedinElmt.href = basics.profiles.linkedin;
-        githubElmt.textContent = basics.profiles.github.replace('https://', '');
+        githubElmt.textContent = basics.profiles.github.replace(/^https?:\/\//, '');
         githubElmt.href = basics.profiles.github;
+        ['email', 'location', 'linkedin', 'github'].forEach(field =>
+        {
+            this.shadowRoot.getElementById(`${field}-item`).hidden = !this.shadowRoot.getElementById(field).textContent;
+        });
 
-        photoElmt.src = './public/images/profile_pic.jpg';
+        // An imported CV shows its uploaded picture (an attribute set by main.js), or no picture at all.
+        const photoSrc = this.resumeData ? this.getAttribute('photo') || '' : './public/images/profile_pic.jpg';
+        this.shadowRoot.getElementById('photo-frame').hidden = !photoSrc;
+        if (photoSrc) photoElmt.src = photoSrc;
         photoElmt.alt = basics.name;
 
         photoBtnElmt.title = this.pickLang('Click for black and white', 'Haz clic para blanco y negro');
@@ -394,6 +407,7 @@ class PrettyResume extends HTMLElement
 
     renderAbout(summary)
     {
+        if (!summary) return;
         this.shadowRoot.getElementById('about').append(
             createTextElmt('h2', this.pickLang('About me', 'Sobre mí')),
             createTextElmt('p', summary, 'about')
@@ -403,6 +417,7 @@ class PrettyResume extends HTMLElement
     renderExperience(jobs)
     {
         const sectionElmt = this.shadowRoot.getElementById('experience');
+        if (!jobs.length) return;
         sectionElmt.append(createTextElmt('h2', this.pickLang('Work experience', 'Experiencia laboral')));
 
         jobs.forEach(job =>
@@ -410,8 +425,8 @@ class PrettyResume extends HTMLElement
             const articleElmt = document.createElement('article');
             articleElmt.append(
                 createTextElmt('h3', job.position),
-                createTextElmt('p', `${job.start_date} - ${job.end_date}`, 'dates'),
-                createTextElmt('p', `${job.company}, ${job.location}`, 'company'),
+                createTextElmt('p', formatDates(job.start_date, job.end_date), 'dates'),
+                createTextElmt('p', [job.company, job.location].filter(Boolean).join(', '), 'company'),
                 this.createHighlightsElmt(job.highlights)
             );
             sectionElmt.append(articleElmt);
@@ -421,6 +436,7 @@ class PrettyResume extends HTMLElement
     renderProjects(projects)
     {
         const sectionElmt = this.shadowRoot.getElementById('projects');
+        if (!projects.length) return;
         sectionElmt.append(createTextElmt('h2', this.pickLang('Projects', 'Proyectos')));
 
         projects.forEach(proj =>
@@ -428,15 +444,17 @@ class PrettyResume extends HTMLElement
             const articleElmt = document.createElement('article');
             const projNameElmt = document.createElement('h3');
 
-            projNameElmt.append(Object.assign(document.createElement('a'), {
-                textContent: proj.name,
-                href: proj.url,
-                target: '_blank',
-                rel: 'noopener noreferrer'
-            }));
+            projNameElmt.append(proj.url
+                ? Object.assign(document.createElement('a'), {
+                    textContent: proj.name,
+                    href: proj.url,
+                    target: '_blank',
+                    rel: 'noopener noreferrer'
+                })
+                : proj.name);
             articleElmt.append(
                 projNameElmt,
-                createTextElmt('p', `${proj.start_date} - ${proj.end_date}`, 'dates'),
+                createTextElmt('p', formatDates(proj.start_date, proj.end_date), 'dates'),
                 createTextElmt('p', proj.tech_stack.join(' · '), 'tech-stack'),
                 this.createHighlightsElmt(proj.highlights)
             );
@@ -448,14 +466,15 @@ class PrettyResume extends HTMLElement
     {
         const sectionElmt = this.shadowRoot.getElementById('education');
         const ofWord = this.pickLang('of', 'de');
+        if (!education.length) return;
         sectionElmt.append(createTextElmt('h2', this.pickLang('Education', 'Educación')));
 
         education.forEach(study =>
         {
             const articleElmt = document.createElement('article');
             articleElmt.append(
-                createTextElmt('h3', `${study.type} ${ofWord} ${study.title}`),
-                createTextElmt('p', `${study.start_date} - ${study.end_date}`, 'dates'),
+                createTextElmt('h3', [study.type, study.title].filter(Boolean).join(` ${ofWord} `)),
+                createTextElmt('p', formatDates(study.start_date, study.end_date), 'dates'),
                 createTextElmt('p', study.institution)
             );
             sectionElmt.append(articleElmt);
@@ -466,6 +485,7 @@ class PrettyResume extends HTMLElement
     {
         const sectionElmt = this.shadowRoot.getElementById('skills');
         const listElmt = document.createElement('ul');
+        if (!skills.length) return;
 
         skills.forEach(skill =>
         {
@@ -481,6 +501,7 @@ class PrettyResume extends HTMLElement
     {
         const sectionElmt = this.shadowRoot.getElementById('languages');
         const listElmt = document.createElement('ul');
+        if (!languages.length) return;
 
         languages.forEach(spoken =>
         {

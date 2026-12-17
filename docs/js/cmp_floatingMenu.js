@@ -388,8 +388,8 @@ class FloatingMenu extends HTMLElement
             const currentUrl = new URL(window.location.href);
             const newLang = localStorage.getItem(KEYS.CURRENT_LANG) === KEYS.LANG_SPANISH ? KEYS.LANG_DEFAULT : KEYS.LANG_SPANISH;
             currentUrl.searchParams.set(KEYS.URL_LANG, newLang);
-            window.location.replace(currentUrl.href);
             localStorage.setItem(KEYS.CURRENT_LANG, newLang);
+            this.navigate(currentUrl);
             this.setMenuLanguage(newLang);
         }, 50);
     }
@@ -402,8 +402,20 @@ class FloatingMenu extends HTMLElement
             const currentUrl = new URL(window.location.href);
             const newView = this.getAttribute('menu-view') === KEYS.VIEW_PRETTY ? KEYS.VIEW_ATS : KEYS.VIEW_PRETTY;
             currentUrl.searchParams.set(KEYS.URL_VIEW, newView);
-            window.location.replace(currentUrl.href);
+            this.navigate(currentUrl);
         }, 50);
+    }
+
+    navigate(url)
+    {
+        // An imported CV lives only in memory, so re-route in place instead of reloading and losing it.
+        if (this.hasAttribute('in-memory-data'))
+        {
+            window.history.replaceState(null, '', url.href);
+            window.dispatchEvent(new PopStateEvent('popstate'));
+            return;
+        }
+        window.location.replace(url.href);
     }
 
     toggleTheme()

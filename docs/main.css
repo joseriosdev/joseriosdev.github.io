@@ -26,7 +26,8 @@ body {
 
   fab-menu,
   daily-verse,
-  matching-game {
+  matching-game,
+  cv-importer {
     display: none;
   }
 

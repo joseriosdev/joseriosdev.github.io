@@ -13,6 +13,8 @@ A static, single-page resume (CV) with two visual versions of the same data:
 
 Both versions are available in **English and Spanish** and can be **saved as PDF** (A4, one sheet) through the browser print dialog. A floating action menu switches language, version, and color theme, and opens a **Daily Bible Verse** modal.
 
+A developer-only **CV importer** (section 8.7), opened only from the browser console with `importCv()`, turns someone else's CV (PDF, Markdown, text, or pasted text) into a chatbot prompt and then shows the resulting JSON in both versions and both languages, in memory only.
+
 A hidden **Matching Pairs game** (12 tech-stack logos, 6×4 grid) unlocks once the visitor has opened the daily verse and read every message in the name's greeting bubble (section 8.6). Until then the menu shows a grayed-out `?` mystery button that hints at the game instead of opening it.
 
 ## 2. Tech stack and constraints
@@ -51,7 +53,8 @@ Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md
     │   ├── cmp_floatingMenu.js    <fab-menu>       floating action menu
     │   ├── cmp_dialogBubble.js    <dialog-bubble>  hover tooltip with messages
     │   ├── cmp_dailyVerse.js      <daily-verse>    daily Bible verse modal
-    │   └── cmp_matchingGame.js    <matching-game>  hidden matching pairs game
+    │   ├── cmp_matchingGame.js    <matching-game>  hidden matching pairs game
+    │   └── cmp_cvImporter.js      <cv-importer>    console-only CV importer modal
     ├── data/
     │   ├── english.json           Resume content, source of truth
     │   └── spanish.json           Spanish translation, same structure
@@ -85,19 +88,21 @@ Production is GitHub Pages at `https://joseriosdev.github.io/`, published from t
 
 ## 5. Boot sequence and routing
 
-1. The browser loads `docs/index.html`. `<body>` contains only module scripts: `main.js`, `cmp_floatingMenu.js`, `cmp_dialogBubble.js`, `cmp_resume.js`, `cmp_prettyResume.js`, `cmp_dailyVerse.js`, `cmp_matchingGame.js`.
+1. The browser loads `docs/index.html`. `<body>` contains only module scripts: `main.js`, `cmp_floatingMenu.js`, `cmp_dialogBubble.js`, `cmp_resume.js`, `cmp_prettyResume.js`, `cmp_dailyVerse.js`, `cmp_matchingGame.js`, `cmp_cvImporter.js`.
 2. Each `cmp_*.js` module registers its custom element with `customElements.define`.
 3. Module scripts are deferred, so all elements are defined before `DOMContentLoaded`. On that event (and on `popstate`), `main.js` runs `router()`.
 4. `router()`:
    - Reads `lang` and `view` from the query string, validating each against `KEYS` (invalid values fall back to the defaults). The theme is always `KEYS.THEME_DEFAULT` (`classic`, orange) on load; it is not restored from `localStorage`.
-   - Removes any previously mounted `simple-resume`, `pretty-resume`, `fab-menu`, `daily-verse`, or `matching-game` (prevents duplicates on `popstate`).
+   - Removes any previously mounted `simple-resume`, `pretty-resume`, `fab-menu`, `daily-verse`, `matching-game`, or `cv-importer` (prevents duplicates on `popstate`).
    - Sets `<html lang>` to the active language.
    - Creates `<simple-resume>` or `<pretty-resume>` depending on `view`, with attributes `resume-lang` and `theme`.
    - Creates `<fab-menu>` with `menu-lang` and `menu-view`, calls `setMenuView(view)` then `setMenuLanguage(lang)`.
    - Wires the menu's `theme-change` event to set the `theme` attribute on the resume element, its `daily-verse-open` event to `<daily-verse>.open()`, and its `game-open` event to `<matching-game>.open()`.
    - Wires the resume's `bubble-messages-complete` event (bubbled and composed out of `<dialog-bubble>`) to `menuBtnElmt.completeSecretStep(KEYS.SECRET_MESSAGES_SEEN)`.
    - Creates `<daily-verse>` with `verse-lang` and `<matching-game>` with `game-lang`.
-   - Saves the language and theme to `localStorage`, then appends the resume, the menu, the verse modal, and the game modal to `<body>`.
+   - Creates `<cv-importer>` with `importer-lang`, wires its `cv-imported` event to `showImportedCv()`, and points `window.importCv` at its `open()`.
+   - If a CV was imported (module variable `importedCv`, section 8.7), sets `resumeElmt.resumeData` to the imported resume for the active language, the `photo` attribute to the uploaded picture's object URL, the `in-memory-data` attribute on `<fab-menu>`, and `document.title` to `name | title` (the print dialog names the PDF after it). Otherwise `document.title` is restored to the original.
+   - Saves the language and theme to `localStorage`, then appends the resume, the menu, the verse modal, the game modal, and the importer to `<body>`.
 
 ### URL parameters
 
@@ -106,7 +111,7 @@ Production is GitHub Pages at `https://joseriosdev.github.io/`, published from t
 | `lang` | `en`, `es` | `en` | Resume and menu language, `<html lang>` |
 | `view` | `ats`, `pretty` | `ats` | Which resume element is mounted |
 
-Language and version switches rewrite the URL with `window.location.replace` (full reload, no history entry), preserving other parameters.
+Language and version switches rewrite the URL with `window.location.replace` (full reload, no history entry), preserving other parameters. While an imported CV is shown (`<fab-menu in-memory-data>`), they use `history.replaceState` plus a synthetic `popstate` instead, so `router()` re-mounts in place and the in-memory data survives.
 
 ### localStorage keys
 
@@ -137,6 +142,7 @@ The two secret steps persist across visits; the language always comes from the U
 | `SECRET_VERSE_SEEN`, `SECRET_MESSAGES_SEEN` | `'secret_verse_seen'`, `'secret_messages_seen'` (localStorage) |
 | `EVENT_BUBBLE_COMPLETE` | `'bubble-messages-complete'` (custom event name, `bubbles` + `composed`) |
 | `EVENT_GAME_OPEN` | `'game-open'` (custom event name) |
+| `EVENT_CV_IMPORTED` | `'cv-imported'` (custom event name, `detail: { resumes: { en, es }, photoUrl }`) |
 
 ### `apiCalls.js`
 
@@ -212,6 +218,8 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 ### 8.1 `<simple-resume>` (ATS version), `cmp_resume.js`
 
 - **Attributes:** `resume-lang` (`en` / `es`). Ignores `theme`.
+- **Property:** `resumeData`, set by `main.js` for an imported CV. When present, it is rendered instead of fetching `./data/`, and the greeting bubble is skipped (it belongs to the site owner).
+- **Empty fields:** the contact line is built from the non-empty parts only (joined by ` | `); empty sections, project URLs, tech stacks, education types, and dates are left out instead of rendering stray separators.
 - **Shell:** `<main>` with `<section id="main-header">` (`#name`, `#title`, `#location`, `#email`, `#linkedin`, `#github`) and empty sections `#experience`, `#projects`, `#skills`, `#education`.
 - **Layout:** one column, white sheet of `--paper-w` wide and at least `--paper-h` tall (`min-height`, no `overflow`, so it never becomes a scroll container) with `--paper-padding`, Crimson Pro body text, Georgia headings. Section titles are uppercase `<h2>` with a bottom border; the first letter of each word is larger (`<h2><span>E</span>XPERIENCE</h2>`). Entry rows use `.flex-btwn` (title left, dates right).
 - **Greeting bubble:** `renderHeader` appends the name as a plain `<h1>`, fills the rest of the header, then awaits `GreetingBubble.create()` (section 6) and swaps the `<h1>` into the returned `<dialog-bubble>` with `replaceWith`. The header text is therefore never blocked by the location and weather APIs; only the bubble arrives late.
@@ -219,7 +227,8 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 
 ### 8.2 `<pretty-resume>` (pretty version), `cmp_prettyResume.js`
 
-- **Attributes:** `resume-lang` (`en` / `es`), `theme` (`classic` / `mono` / `blue`). Changing `theme` restyles instantly through `:host([theme="..."])` selectors; no re-render.
+- **Attributes:** `resume-lang` (`en` / `es`), `theme` (`classic` / `mono` / `blue`). Changing `theme` restyles instantly through `:host([theme="..."])` selectors; no re-render. `photo` (object URL) is read only for an imported CV.
+- **Property:** `resumeData`, as in the ATS version. An imported CV shows its uploaded picture, or hides the photo frame when there is none, and never shows the greeting bubble. Empty contact items, sections, and fields are hidden the same way as in the ATS version.
 - **Layout** (A4 sheet, Montserrat):
 
 ```
@@ -319,6 +328,19 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 - **Responsive:** 6 columns × 4 rows by default; 4 × 6 on portrait screens up to `48rem`. The board width is capped by viewport height (`min(100%, (100dvh - 11rem) * 1.5)`, or `* 2 / 3` in portrait) so all 24 square cards fit without scrolling. Gaps and the `</>` size use `clamp()`. `prefers-reduced-motion` disables the flip and match animations.
 - **Print:** hidden (`matching-game { display: none }` in `main.css`).
 
+### 8.7 `<cv-importer>` (console-only CV importer), `cmp_cvImporter.js`
+
+- **Entry point:** no button or link opens it. `main.js` sets `window.importCv = () => importerElmt.open()`; run `importCv()` in the browser's developer tools console.
+- **Attributes:** `importer-lang` (`en` / `es`) for the UI strings.
+- **Shell:** native `<dialog>` with `showModal()` (Esc, ×, or backdrop click close it), three steps:
+  1. **Source:** tabs for *Instructions* (the whole flow as a list), *Upload file* (`.pdf`, `.md`, `.txt`; text files up to 1 MB), and *Write text* (memo). "Generate prompt" builds the prompt.
+  2. **Prompt:** read-only textarea and a "Copy prompt" button (`navigator.clipboard`; if refused, the text is selected for Ctrl+C). The prompt holds the schema from section 7 and rules: return `{ "en": {...}, "es": {...} }` with identical structure, invent nothing, keep names and technical terms in English, translate dates (`Presente`), and keep it short enough for one A4 page.
+  3. **Result:** paste the chatbot's JSON (or load a `.json` file) and optionally a profile picture (`image/*`, previewed). "Show resume" validates and dispatches `cv-imported`.
+- **PDFs are not parsed in the browser** (that would need pdf.js, a dependency). For a PDF the prompt says the CV is in the attached file, and the modal reminds you to attach the same PDF in the chatbot.
+- **Parsing:** the text between the first `{` and the last `}` is parsed, so code fences and chatter around the JSON are ignored. Both `en` and `es` are required and both need `basics.name`. `normalizeResume()` coerces every field to the section 7 shape (missing text becomes `""`, missing lists `[]`, non-`http(s)` project URLs are dropped, `proficiency` is clamped to 0–100 or `null`), so the renderers never meet `undefined`.
+- **Storage:** none. The data lives in `importedCv` in `main.js` for the life of the tab; a reload brings back the site owner's CV. The picture is an object URL, revoked when another CV is imported.
+- **Print:** hidden (`cv-importer { display: none }` in `main.css`).
+
 ## 9. Styling
 
 - **Global (`docs/main.css`):** CSS reset, page background (dark vertical gradient), print rules (`@page { size: A4 portrait; margin: 0 }`, no page background so the 1mm under the sheet stays white, hide `fab-menu`), and design tokens:
@@ -378,3 +400,4 @@ To recreate the site from nothing, in this order:
 - Font Awesome is loaded globally only because the pretty version needs its `@font-face` in the document.
 - The Spanish daily verse shows only the reference and a Bible Gateway link, not the NTV text (no CORS on Bible Gateway, copyrighted translation). Showing it would need a server-side proxy or a licensed Bible API.
 - The daily verse depends on the free OurManna beta API; if it is down, the modal shows an error message.
+- The CV importer cannot guarantee that an imported CV fits on one A4 page; the prompt asks the chatbot for short content, but long CVs can still flow onto a second page. Its quality depends on the chatbot used.
