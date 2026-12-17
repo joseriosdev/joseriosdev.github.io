@@ -64,7 +64,7 @@ Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md
     │   │   ├── btn-click.mp3      Menu click sound
     │   │   ├── done-sound.mp3     Game unlocked, and each pair found
     │   │   ├── card-flip.wav      Card flip in the game
-    │   │   └── tada.wav           Game won (played at 50% volume)
+    │   │   └── tada.wav           Game won (played at 10% volume)
     │   └── images/
     │       ├── me.ico             Favicon
     │       ├── profile_pic.jpg    Profile photo (dialog bubble avatar and pretty version photo)
@@ -324,8 +324,8 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 - **Deck:** `TECH_LOGOS` holds 12 `{ name, file }` entries loaded from `./public/images/game/`: Salesforce, JavaScript, C#, Git, Cursor (`unity.png`), REST APIs (`api.jpg`), React, Sass, HTML, Claude, Python, SQL Server. Each is duplicated and the 24 cards are shuffled with Fisher-Yates.
 - **Cards:** `<button>` elements with a 3D flip (`perspective`, `preserve-3d`, `backface-visibility`). Back: purple gradient with `</>`; face: white tile with the logo. `aria-label` is "Card n" while hidden and the tech name once revealed.
 - **Rules:** the timer starts on the first flip. Two flipped cards count as one move. A match gets a green ring and both buttons are disabled; a miss locks the board for 800 ms, then flips both back. After 12 pairs the timer stops and the win panel shows moves and time, with "Play again" focused.
-- **Sounds** (all played through `playSound(audioElmt)`, which rewinds before playing): `card-flip.wav` on every flip, `done-sound.mp3` on each pair found, and `tada.wav` at `volume = .5` when the last pair completes the board. The final pair plays only the win sound, so it is not layered over the pair sound.
-- **Flip sound detuning:** the flip is the most repeated sound, so it plays at `volume = .75` and `playFlipSound()` gives it a random `playbackRate` between `FLIP_RATE_MIN` (.85) and `FLIP_RATE_MAX` (1.2) on every card. This needs `preservesPitch = false` (plus the `webkit` alias for older Safari), otherwise the browser holds the pitch and only the speed would change.
+- **Sounds** (all played through `playSound(audioElmt)`, which rewinds before playing): `card-flip.wav` on every flip, `done-sound.mp3` on each pair found, and `tada.wav` when the last pair completes the board. Every game sound is scaled by `GAME_VOLUME` (.2, 20%): the pair sound plays at .2, the flip at `.2 * .75`, and the win at `.2 * .5`, keeping their relative mix. The final pair plays only the win sound, so it is not layered over the pair sound.
+- **Flip sound detuning:** the flip is the most repeated sound, so it plays at 75% of `GAME_VOLUME` and `playFlipSound()` gives it a random `playbackRate` between `FLIP_RATE_MIN` (.85) and `FLIP_RATE_MAX` (1.2) on every card. This needs `preservesPitch = false` (plus the `webkit` alias for older Safari), otherwise the browser holds the pitch and only the speed would change.
 - **Responsive:** 6 columns × 4 rows by default; 4 × 6 on portrait screens up to `48rem`. The board width is capped by viewport height (`min(100%, (100dvh - 11rem) * 1.5)`, or `* 2 / 3` in portrait) so all 24 square cards fit without scrolling. Gaps and the `</>` size use `clamp()`. `prefers-reduced-motion` disables the flip and match animations.
 - **Print:** hidden (`matching-game { display: none }` in `main.css`).
 

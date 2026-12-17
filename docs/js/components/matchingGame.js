@@ -4,6 +4,8 @@ const LOGOS_PATH = './public/images/game/';
 const FLIP_BACK_DELAY_MS = 800;
 const FLIP_RATE_MIN = .85;
 const FLIP_RATE_MAX = 1.2;
+// Master volume for every game sound; each sound keeps its own level relative to it.
+const GAME_VOLUME = .2;
 const TECH_LOGOS = Object.freeze([
     { name: 'Salesforce', file: 'salesforce.png' },
     { name: 'JavaScript', file: 'javascript.png' },
@@ -293,8 +295,9 @@ class MatchingGame extends HTMLElement
         this.audioFlip = new Audio('./public/audio/card-flip.wav');
         this.audioPair = new Audio('./public/audio/done-sound.mp3');
         this.audioWin = new Audio('./public/audio/tada.wav');
-        this.audioFlip.volume = .75;
-        this.audioWin.volume = .5;
+        this.audioFlip.volume = GAME_VOLUME * .75;
+        this.audioPair.volume = GAME_VOLUME;
+        this.audioWin.volume = GAME_VOLUME * .5;
         /* Without this the browser keeps the pitch and only playbackRate would change the speed. */
         this.audioFlip.preservesPitch = false;
         this.audioFlip.webkitPreservesPitch = false;
