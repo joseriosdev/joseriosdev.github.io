@@ -214,7 +214,7 @@ class SimpleResume extends HTMLElement
                     textContent: proj.name,
                     href: proj.url,
                     target: '_blank',
-                    rel: 'noopener',
+                    rel: proj.url.startsWith('https://josechallenges.netlify.app') ? 'opener' : 'noopener',
                     title: this.isSpanish ? `Ir a ${proj.name}` : `Go to ${proj.name}`
                 })
                 : proj.name);

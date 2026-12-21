@@ -449,7 +449,7 @@ class PrettyResume extends HTMLElement
                     textContent: proj.name,
                     href: proj.url,
                     target: '_blank',
-                    rel: 'noopener'
+                    rel: proj.url.startsWith('https://josechallenges.netlify.app') ? 'opener' : 'noopener'
                 })
                 : proj.name);
             articleElmt.append(
