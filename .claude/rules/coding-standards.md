@@ -147,7 +147,7 @@ Plain HTML5. No templating engines.
 - Boolean attributes have no value: `<input disabled>`.
 - Void elements have no closing slash: `<link ...>`, `<img ...>`, `<meta ...>`.
 - Every `<img>` has an `alt`. Decorative icons get `aria-hidden="true"`.
-- Links that open a new tab use `target="_blank" rel="noopener noreferrer"`.
+- Links that open a new tab use `target="_blank" rel="noopener noreferrer"`. Exception: project links use only `noopener`, because the challenges site reads the referrer to show its tutorial.
 - `<html lang>` must match the active language (`en` or `es`).
 
 ### Formatting

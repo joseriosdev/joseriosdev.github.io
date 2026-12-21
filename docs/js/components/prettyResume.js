@@ -449,7 +449,7 @@ class PrettyResume extends HTMLElement
                     textContent: proj.name,
                     href: proj.url,
                     target: '_blank',
-                    rel: 'noopener noreferrer'
+                    rel: 'noopener'
                 })
                 : proj.name);
             articleElmt.append(

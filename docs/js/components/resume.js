@@ -214,7 +214,7 @@ class SimpleResume extends HTMLElement
                     textContent: proj.name,
                     href: proj.url,
                     target: '_blank',
-                    rel: 'noopener noreferrer',
+                    rel: 'noopener',
                     title: this.isSpanish ? `Ir a ${proj.name}` : `Go to ${proj.name}`
                 })
                 : proj.name);
