@@ -14,7 +14,7 @@ Vanilla HTML, CSS, and JavaScript only. These standards do not apply to `docs/ap
 ES modules, no TypeScript, no React, no bundler, no npm packages.
 
 ### Files
-- One custom element per file. Component files live in `docs/js/components/` and are named `<camelCase>.js` (no prefix). Shared modules (`main.js`, `constantKeys.js`, `apiCalls.js`, `greetingBubble.js`) stay in `docs/js/` and components import them with `../`.
+- One custom element per file. Component files live in `docs/js/components/` and are named `<camelCase>.js` (no prefix). Shared modules (`main.js`, `constantKeys.js`, `apiCalls.js`, `greetingBubble.js`, `resumeHelpers.js`) stay in `docs/js/` and components import them with `../`.
 - Class names are PascalCase. Custom element tags are kebab-case.
 - Register the element at the bottom of its file with `customElements.define`.
 - Shared string keys go in `constantKeys.js` as `export default Object.freeze({ ... })` and are imported as `KEYS`. Do not hardcode `'en'`, `'es'`, or `'lang'`.

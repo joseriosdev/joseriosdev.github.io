@@ -116,7 +116,7 @@ class DialogBubbleTooltip extends HTMLElement
         super();
         this.attachShadow({ mode: 'open' });
         this.shadowRoot.adoptedStyleSheets = [sheet];
-        this.audioClick = new Audio('./app_legacy/assets/roulette-wheel-spin-single.mp3');
+        this.audioClick = new Audio('./public/audio/roulette-wheel-spin-single.mp3');
         this.audioClick.load();
         this.currentIndex = 0;
         this.messages = [];

@@ -50,6 +50,7 @@ Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md
     │   ├── constantKeys.js        Shared string keys (KEYS)
     │   ├── apiCalls.js            All HTTP calls (ApiCalls)
     │   ├── greetingBubble.js      Builds the <dialog-bubble> both resumes put on the name
+    │   ├── resumeHelpers.js       DOM and formatting helpers both resumes share
     │   ├── pageMeta.js            Per-language title, meta description, and canonical URL
     │   └── components/            One custom element per file
     │       ├── resume.js          <simple-resume>  ATS version
@@ -121,7 +122,7 @@ Language and version switches rewrite the URL with `window.location.replace` (fu
 
 | Key (`KEYS.*`) | Stored value | Written by |
 |---|---|---|
-| `current_lang` (`CURRENT_LANG`) | `en` / `es` | `router()`, `fab-menu` language toggle |
+| `current_lang` (`CURRENT_LANG`) | `en` / `es` | `router()` |
 | `current_theme` (`CURRENT_THEME`) | `classic` / `mono` / `blue` | `router()`, `fab-menu` theme toggle |
 | `secret_verse_seen` (`SECRET_VERSE_SEEN`) | `true` | `fab-menu` when the daily verse button is clicked |
 | `secret_messages_seen` (`SECRET_MESSAGES_SEEN`) | `true` | `fab-menu`, after the greeting bubble reaches its last message |
@@ -156,8 +157,8 @@ The two secret steps persist across visits; the language always comes from the U
 |---|---|---|
 | `getResumeData(isSpanish)` | `GET ./data/spanish.json` or `./data/english.json` | Parsed resume JSON; throws on non-2xx |
 | `getDailyVerse()` | `GET https://beta.ourmanna.com/api/v1/get?format=json&order=daily` | `verse.details`: `{ text, reference, version, verseurl }` (e.g. `"Ephesians 2:19"`, `"NIV"`); throws on non-2xx |
-| `getLocation()` | `GET https://ipapi.co/json/` | `{ city, country, timezone, ... }` |
-| `getWeather(city, country)` | `GET https://api.openweathermap.org/data/2.5/weather?q={city},{country}&appid=...` | Weather JSON with `main.feels_like` converted from Kelvin to Celsius |
+| `getLocation()` | `GET https://ipapi.co/json/` | `{ city, country, timezone, ... }`; throws on non-2xx |
+| `getWeather(city, country)` | `GET https://api.openweathermap.org/data/2.5/weather?q={city},{country}&appid=...` | Weather JSON with `main.feels_like` converted from Kelvin to Celsius; throws on non-2xx |
 
 ### `greetingBubble.js`
 
@@ -172,6 +173,18 @@ The two secret steps persist across visits; the language always comes from the U
 | `pickTempFeel(isSpanish, celsiusTemp)` | Feels-like word: `< 1` freezing, `< 12` cold, `< 23` cool, `< 31` warm, otherwise hot |
 
 Both resumes render the name immediately as a plain `<h1>` and only wrap it in the bubble once `create()` resolves, so the header never waits on the network.
+
+### `resumeHelpers.js`
+
+Named exports shared by `<simple-resume>` and `<pretty-resume>`, so both versions format the same data the same way.
+
+| Export | Returns |
+|---|---|
+| `createTextElmt(tagName, text, className?)` | A new element with `textContent` (and `className` when given) |
+| `formatDates(startDate, endDate)` | `"start - end"`, leaving out empty parts |
+| `formatLocation(location)` | `"city, CC"` from `basics.location`, leaving out empty parts |
+| `buildMapsUrl(place)` | Google Maps search URL for the header location link |
+| `createProjectLinkElmt(proj, title?)` | Project name link in a new tab: `rel="opener"` for the challenges site, `rel="noopener"` otherwise (see "Attributes" in the coding standards) |
 
 ## 7. Data model (`docs/data/*.json`)
 
@@ -302,7 +315,7 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 ### 8.4 `<dialog-bubble>`, `components/dialogBubble.js`
 
 - **Attributes:** `avatar` (image URL), `greeting` (bubble title), `messages` (JSON array of strings), `title` (native tooltip). Slot: the element it decorates (the `<h1>` name). Both resume versions build it through `GreetingBubble.create()` (section 6); the attributes must be set before it enters the DOM, since `connectedCallback` reads `messages` only once.
-- **Behavior:** on host hover, a dark translucent bubble with a top arrow fades in below the slotted content, showing the avatar, the greeting, the current message, ‹ › navigation buttons, and an `n / total` counter. Navigation plays a roulette sound (`docs/app_legacy/assets/roulette-wheel-spin-single.mp3`).
+- **Behavior:** on host hover, a dark translucent bubble with a top arrow fades in below the slotted content, showing the avatar, the greeting, the current message, ‹ › navigation buttons, and an `n / total` counter. Navigation plays a roulette sound (`docs/public/audio/roulette-wheel-spin-single.mp3`).
 - **Completion event:** the first time the counter reaches the last message, it dispatches `bubble-messages-complete` with `bubbles: true, composed: true` so it crosses the resume's shadow boundary. Both versions mount the bubble, so the secret step can be completed in either one.
 
 ### 8.5 `<daily-verse>` (daily Bible verse modal), `components/dailyVerse.js`
@@ -396,7 +409,7 @@ To recreate the site from nothing, in this order:
 
 1. Create the directory structure from section 3 and the two JSON files with the schema from section 7.
 2. Write `main.css` with the tokens and print rules from section 9.
-3. Write `constantKeys.js`, `apiCalls.js`, and `greetingBubble.js` (section 6).
+3. Write `constantKeys.js`, `apiCalls.js`, `greetingBubble.js`, and `resumeHelpers.js` (section 6).
 4. Build `<dialog-bubble>`, then `<simple-resume>` (sections 8.4, 8.1). Verify `/` and `/?lang=es` (served from `docs/`).
 5. Build `<pretty-resume>` with the layout, themes, photo toggle, responsive block, and print rules from section 8.2. Verify `?view=pretty` on desktop and at phone width.
 6. Build `<daily-verse>` (section 8.5) and `<matching-game>` (section 8.6).

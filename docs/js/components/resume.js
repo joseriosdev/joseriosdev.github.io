@@ -1,6 +1,7 @@
 import KEYS from '../constantKeys.js';
 import ApiCalls from '../apiCalls.js';
 import GreetingBubble from '../greetingBubble.js';
+import { createTextElmt, formatDates, formatLocation, buildMapsUrl, createProjectLinkElmt } from '../resumeHelpers.js';
 
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(`
@@ -66,9 +67,6 @@ sheet.replaceSync(`
   }
 `);
 
-const createTextElmt = (tagName, text) => Object.assign(document.createElement(tagName), { textContent: text });
-const formatDates = (startDate, endDate) => [startDate, endDate].filter(Boolean).join(' - ');
-
 class SimpleResume extends HTMLElement
 {
     constructor()
@@ -126,7 +124,7 @@ class SimpleResume extends HTMLElement
         const nameElmt = this.shadowRoot.getElementById('name');
         const nameHeadingElmt = createTextElmt('h1', basics.name);
         const contactElmt = this.shadowRoot.getElementById('contact');
-        const location = [basics.location.city, basics.location.country_code].filter(Boolean).join(', ');
+        const location = formatLocation(basics.location);
         const createLinkElmt = (text, href, title) => Object.assign(document.createElement('a'), {
             textContent: text,
             href,
@@ -135,7 +133,7 @@ class SimpleResume extends HTMLElement
             rel: 'noopener noreferrer'
         });
         const contactParts = [
-            location && createLinkElmt(location, `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`,
+            location && createLinkElmt(location, buildMapsUrl(location),
                 this.isSpanish ? `Abrir ${location} en Google Maps` : `Open ${location} in Google Maps`),
             basics.email && createLinkElmt(basics.email, `mailto:${basics.email}`,
                 this.isSpanish ? `Enviar email a ${basics.name}` : `Send email to ${basics.name}`),
@@ -211,13 +209,7 @@ class SimpleResume extends HTMLElement
             headerElmt.classList.add('flex-btwn');
             projNameElmt.classList.add('inline');
             projNameElmt.append(proj.url
-                ? Object.assign(document.createElement('a'), {
-                    textContent: proj.name,
-                    href: proj.url,
-                    target: '_blank',
-                    rel: proj.url.startsWith('https://josechallenges.netlify.app') ? 'opener' : 'noopener',
-                    title: this.isSpanish ? `Ir a ${proj.name}` : `Go to ${proj.name}`
-                })
+                ? createProjectLinkElmt(proj, this.isSpanish ? `Ir a ${proj.name}` : `Go to ${proj.name}`)
                 : proj.name);
             titleElmt.append(projNameElmt);
             if (proj.tech_stack.length) titleElmt.append(' | ', createTextElmt('em', proj.tech_stack.join(', ')));

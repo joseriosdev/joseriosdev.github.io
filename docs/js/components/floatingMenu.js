@@ -386,11 +386,9 @@ class FloatingMenu extends HTMLElement
         setTimeout(() =>
         {
             const currentUrl = new URL(window.location.href);
-            const newLang = localStorage.getItem(KEYS.CURRENT_LANG) === KEYS.LANG_SPANISH ? KEYS.LANG_DEFAULT : KEYS.LANG_SPANISH;
-            currentUrl.searchParams.set(KEYS.URL_LANG, newLang);
-            localStorage.setItem(KEYS.CURRENT_LANG, newLang);
+            // The router stores the language and rebuilds this menu in it, so only the URL changes here.
+            currentUrl.searchParams.set(KEYS.URL_LANG, this.isSpanish ? KEYS.LANG_DEFAULT : KEYS.LANG_SPANISH);
             this.navigate(currentUrl);
-            this.setMenuLanguage(newLang);
         }, 50);
     }
 

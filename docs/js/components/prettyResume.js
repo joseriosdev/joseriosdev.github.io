@@ -1,6 +1,7 @@
 import KEYS from '../constantKeys.js';
 import ApiCalls from '../apiCalls.js';
 import GreetingBubble from '../greetingBubble.js';
+import { createTextElmt, formatDates, formatLocation, buildMapsUrl, createProjectLinkElmt } from '../resumeHelpers.js';
 
 const sheet = new CSSStyleSheet();
 sheet.replaceSync(`
@@ -259,15 +260,6 @@ sheet.replaceSync(`
   }
 `);
 
-const createTextElmt = (tagName, text, className = '') =>
-{
-    const elmt = document.createElement(tagName);
-    elmt.textContent = text;
-    if (className) elmt.className = className;
-    return elmt;
-};
-const formatDates = (startDate, endDate) => [startDate, endDate].filter(Boolean).join(' - ');
-
 class PrettyResume extends HTMLElement
 {
     constructor()
@@ -361,8 +353,8 @@ class PrettyResume extends HTMLElement
         this.shadowRoot.getElementById('last-name').textContent = lastNames.join(' ');
         this.shadowRoot.getElementById('job-title').textContent = basics.title;
         const locationElmt = this.shadowRoot.getElementById('location');
-        locationElmt.textContent = [basics.location.city, basics.location.country_code].filter(Boolean).join(', ');
-        locationElmt.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationElmt.textContent)}`;
+        locationElmt.textContent = formatLocation(basics.location);
+        locationElmt.href = buildMapsUrl(locationElmt.textContent);
         locationElmt.title = this.pickLang(`Open ${locationElmt.textContent} in Google Maps`, `Abrir ${locationElmt.textContent} en Google Maps`);
 
         emailElmt.textContent = basics.email;
@@ -447,14 +439,7 @@ class PrettyResume extends HTMLElement
             const articleElmt = document.createElement('article');
             const projNameElmt = document.createElement('h3');
 
-            projNameElmt.append(proj.url
-                ? Object.assign(document.createElement('a'), {
-                    textContent: proj.name,
-                    href: proj.url,
-                    target: '_blank',
-                    rel: proj.url.startsWith('https://josechallenges.netlify.app') ? 'opener' : 'noopener'
-                })
-                : proj.name);
+            projNameElmt.append(proj.url ? createProjectLinkElmt(proj) : proj.name);
             articleElmt.append(
                 projNameElmt,
                 createTextElmt('p', formatDates(proj.start_date, proj.end_date), 'dates'),
