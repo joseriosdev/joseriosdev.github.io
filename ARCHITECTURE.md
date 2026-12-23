@@ -223,6 +223,7 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 
 - **Attributes:** `resume-lang` (`en` / `es`). Ignores `theme`.
 - **Property:** `resumeData`, set by `main.js` for an imported CV. When present, it is rendered instead of fetching `./data/`, and the greeting bubble is skipped (it belongs to the site owner).
+- **Location link:** in both versions the header location (`city, CC`) is a link to a Google Maps search for that text (`https://www.google.com/maps/search/?api=1&query=...`), opened in a new tab.
 - **Empty fields:** the contact line is built from the non-empty parts only (joined by ` | `); empty sections, project URLs, tech stacks, education types, and dates are left out instead of rendering stray separators.
 - **Shell:** `<main>` with `<section id="main-header">` (`#name`, `#title`, `#location`, `#email`, `#linkedin`, `#github`) and empty sections `#experience`, `#projects`, `#skills`, `#education`.
 - **Layout:** one column, white sheet of `--paper-w` wide and at least `--paper-h` tall (`min-height`, no `overflow`, so it never becomes a scroll container) with `--paper-padding`, Crimson Pro body text, Georgia headings. Section titles are uppercase `<h2>` with a bottom border; the first letter of each word is larger (`<h2><span>E</span>XPERIENCE</h2>`). Entry rows use `.flex-btwn` (title left, dates right).

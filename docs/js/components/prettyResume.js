@@ -288,7 +288,7 @@ class PrettyResume extends HTMLElement
 
             <ul class="contact-bar">
               <li id="email-item"><i class="fa fa-envelope" aria-hidden="true"></i><a href="#" id="email"></a></li>
-              <li id="location-item"><i class="fa fa-map-marker" aria-hidden="true"></i><span id="location"></span></li>
+              <li id="location-item"><i class="fa fa-map-marker" aria-hidden="true"></i><a href="#" target="_blank" rel="noopener noreferrer" id="location"></a></li>
               <li id="linkedin-item"><i class="fa fa-linkedin" aria-hidden="true"></i><a href="#" target="_blank" rel="noopener noreferrer" id="linkedin"></a></li>
               <li id="github-item"><i class="fa fa-github" aria-hidden="true"></i><a href="#" target="_blank" rel="noopener noreferrer" id="github"></a></li>
             </ul>
@@ -360,7 +360,10 @@ class PrettyResume extends HTMLElement
         this.shadowRoot.getElementById('first-name').textContent = firstName;
         this.shadowRoot.getElementById('last-name').textContent = lastNames.join(' ');
         this.shadowRoot.getElementById('job-title').textContent = basics.title;
-        this.shadowRoot.getElementById('location').textContent = [basics.location.city, basics.location.country_code].filter(Boolean).join(', ');
+        const locationElmt = this.shadowRoot.getElementById('location');
+        locationElmt.textContent = [basics.location.city, basics.location.country_code].filter(Boolean).join(', ');
+        locationElmt.href = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(locationElmt.textContent)}`;
+        locationElmt.title = this.pickLang(`Open ${locationElmt.textContent} in Google Maps`, `Abrir ${locationElmt.textContent} en Google Maps`);
 
         emailElmt.textContent = basics.email;
         emailElmt.href = `mailto:${basics.email}`;

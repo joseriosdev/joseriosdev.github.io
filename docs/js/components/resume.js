@@ -135,7 +135,8 @@ class SimpleResume extends HTMLElement
             rel: 'noopener noreferrer'
         });
         const contactParts = [
-            location,
+            location && createLinkElmt(location, `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location)}`,
+                this.isSpanish ? `Abrir ${location} en Google Maps` : `Open ${location} in Google Maps`),
             basics.email && createLinkElmt(basics.email, `mailto:${basics.email}`,
                 this.isSpanish ? `Enviar email a ${basics.name}` : `Send email to ${basics.name}`),
             basics.profiles.linkedin && createLinkElmt(basics.profiles.linkedin.replace(/^https?:\/\/(www\.)?/, ''), basics.profiles.linkedin,
