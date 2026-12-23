@@ -34,12 +34,13 @@ Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md
 ├── CLAUDE.md                      Agent rules and project context (loaded by Claude Code)
 ├── ARCHITECTURE.md                This file
 ├── README.md                      Public description and feature checklist
+├── .github/workflows/ci.yml       CI: validates content, then deploys docs/ to GitHub Pages
 ├── .claude/
 │   ├── settings.json              Denies agent reads of docs/app_legacy/
 │   ├── rules/coding-standards.md  JavaScript, CSS, and HTML standards
 │   └── skills/translate-cv/
 │       ├── SKILL.md               "translate" skill: syncs spanish.json from english.json
-│       └── scripts/compare-keys.ps1  Structure check between both JSON files
+│       └── scripts/compare-keys.ps1  Structure check between both JSON files (also run by CI)
 └── docs/                          The published site (GitHub Pages source folder)
     ├── index.html                 The only page of the app (entry point)
     ├── robots.txt                 Allows every crawler and points to the sitemap
@@ -89,7 +90,7 @@ Any static server works, for example `npx serve docs` or `python -m http.server 
 | `/?view=pretty` | Pretty version, English |
 | `/?view=pretty&lang=es` | Pretty version, Spanish |
 
-Production is GitHub Pages at `https://joseriosdev.github.io/`, published from the `/docs` folder (repo Settings → Pages → Branch `main`, folder `/docs`). Social preview images in `index.html` assume `docs/` is the site root (`https://joseriosdev.github.io/public/images/profile_pic.jpg`), and the legacy site lives at `https://joseriosdev.github.io/app_legacy/`.
+Production is GitHub Pages at `https://joseriosdev.github.io/`. The `/docs` folder is published by the CI workflow (repo Settings → Pages → Source: GitHub Actions), not straight from the branch. Social preview images in `index.html` assume `docs/` is the site root (`https://joseriosdev.github.io/public/images/profile_pic.jpg`), and the legacy site lives at `https://joseriosdev.github.io/app_legacy/`.
 
 ## 5. Boot sequence and routing
 

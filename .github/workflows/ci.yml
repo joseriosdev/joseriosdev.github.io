@@ -1,0 +1,76 @@
+# CI for the resume site: validate the content, then publish docs/ to GitHub Pages.
+# Each job and step shows up as a check (✅ / ❌) on the commit or pull request.
+
+name: CI
+
+# Triggers: what makes this workflow run.
+on:
+  push:
+    branches: [main]      # every push to main: validate, then deploy
+  pull_request:           # every PR, from any branch: validate only, never deploy
+  workflow_dispatch:      # adds a "Run workflow" button in the Actions tab
+
+# Least privilege: the default token can only read the repo. The deploy job asks for more.
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate content
+    runs-on: ubuntu-latest   # a fresh VM per run; it has bash, pwsh, and git
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      # A JSON syntax error leaves the resume blank for every visitor.
+      - name: Resume JSON files parse
+        run: |
+          for file in docs/data/*.json; do
+            node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$file"
+            echo "OK $file"
+          done
+
+      # Same rules the translate-cv skill uses: same keys, same array lengths,
+      # and verbatim fields (name, links, tech) identical in both languages.
+      - name: English and Spanish resumes have the same structure
+        shell: pwsh
+        run: ./.claude/skills/translate-cv/scripts/compare-keys.ps1
+
+      # node --check only parses the file. It catches syntax errors without running anything.
+      - name: JavaScript files parse
+        run: find docs/js -name '*.js' -print0 | xargs -0 -n1 node --check
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: validate          # the gate: this job runs only if validate passed
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write           # publish to Pages
+      id-token: write        # prove to Pages that this run comes from this repo
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:             # one deploy at a time; a newer push waits instead of racing
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+
+      - name: Package docs/ as the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v5
