@@ -64,11 +64,11 @@
       "url": "https://josechallenges.netlify.app/",
       "start_date": "Mayo 2021",
       "end_date": "Presente",
-      "summary": "Una colección de 26 desafíos de Frontend Mentor, del nivel Newbie al Advanced, cada uno un proyecto independiente que practica una tecnología distinta: HTML/CSS/JS vanilla, Web Components, React, Angular, Vue, Svelte y SolidJS con TypeScript, Tailwind y SASS. Es un laboratorio personal de arquitectura frontend, pruebas y accesibilidad, donde la IA actúa como mentor, no como atajo.",
+      "summary": "Una colección de 28 desafíos de Frontend Mentor, del nivel Newbie al Guru, cada uno un proyecto independiente que practica una tecnología distinta: HTML/CSS/JS vanilla, Web Components, React, Angular, Vue, Svelte y SolidJS con TypeScript, Tailwind y SASS. Es un laboratorio personal de arquitectura frontend, pruebas y accesibilidad, donde la IA actúa como mentor, no como atajo.",
       "highlights": [
-        "Entregué 26 desafíos responsivos y accesibles hasta el nivel Advanced en React, Angular, Vue, Svelte, SolidJS y Web Components",
-        "Construí apps en React y TypeScript: un explorador de REST Countries con React Router, un IP tracker con Leaflet y un juego basado en un reducer",
-        "Probé cada proyecto con build step con Vitest y pruebas end-to-end con Playwright, simulando las APIs externas",
+        "Entregué 28 desafíos responsivos y accesibles hasta el nivel Guru en React, Angular, Vue, Svelte, SolidJS y Web Components",
+        "Construí apps en React y Svelte con TypeScript: un lector RSS con una Netlify Function e IndexedDB, y un dashboard de finanzas con reducer",
+        "Probé los 15 proyectos con build step con Vitest y pruebas end-to-end con Playwright, simulando las APIs externas",
         "Diseñé un flujo de IA con Claude Code: skills personalizadas convierten cada desafío en una spec, tickets y un commit por paso, y luego revisan y explican el código",
         "Publiqué una explicación del código de cada desafío sobre conceptos, patrones y trade-offs",
         "Colaboré con otros desarrolladores en desafíos de equipo para practicar la revisión de código y las habilidades blandas"

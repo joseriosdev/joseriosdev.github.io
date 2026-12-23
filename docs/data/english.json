@@ -64,11 +64,11 @@
       "url": "https://josechallenges.netlify.app/",
       "start_date": "May 2021",
       "end_date": "Present",
-      "summary": "A collection of 26 Frontend Mentor challenges from Newbie to Advanced level, each one a self-contained project that practices a different tech: vanilla HTML/CSS/JS, Web Components, React, Angular, Vue, Svelte and SolidJS with TypeScript, Tailwind and SASS. It is a personal laboratory for frontend architecture, testing and accessibility, where AI acts as a mentor, not a shortcut.",
+      "summary": "A collection of 28 Frontend Mentor challenges from Newbie to Guru level, each one a self-contained project that practices a different tech: vanilla HTML/CSS/JS, Web Components, React, Angular, Vue, Svelte and SolidJS with TypeScript, Tailwind and SASS. It is a personal laboratory for frontend architecture, testing and accessibility, where AI acts as a mentor, not a shortcut.",
       "highlights": [
-        "Delivered 26 responsive, accessible challenges up to Advanced level in React, Angular, Vue, Svelte, SolidJS and Web Components",
-        "Built React and TypeScript apps: a REST Countries explorer with React Router, an IP tracker with Leaflet and a reducer-driven game",
-        "Tested every build-step project with Vitest and Playwright end-to-end tests, mocking external APIs",
+        "Delivered 28 responsive, accessible challenges up to Guru level in React, Angular, Vue, Svelte, SolidJS and Web Components",
+        "Built React and Svelte apps with TypeScript: an RSS reader with a Netlify Function and IndexedDB, and a reducer-driven finance dashboard",
+        "Tested all 15 build-step projects with Vitest and Playwright end-to-end tests, mocking external APIs",
         "Designed an AI workflow with Claude Code: custom skills turn each challenge into a spec, tickets and one commit per step, then review and explain the code",
         "Published a code walkthrough for every challenge on concepts, patterns and trade-offs",
         "Collaborated with other developers on team challenges to practice code review and soft skills"
