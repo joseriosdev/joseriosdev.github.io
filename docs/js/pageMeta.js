@@ -11,6 +11,27 @@ const TEXTS = Object.freeze({
         description: 'Jose Rios, Staff Engineer en Barranquilla, Colombia, con más de 5 años creando soluciones en Salesforce y .NET, plugins para ERP y frontends con TypeScript, React, Angular y Vue. יֵשׁוּעַ'
     })
 });
+const OWNER_NAME = 'Jose Rios';
+const PDF_LANG_SUFFIX = Object.freeze({
+    [KEYS.LANG_DEFAULT]: 'ENG',
+    [KEYS.LANG_SPANISH]: 'ESP'
+});
+
+let pdfFileName = '';
+let screenTitle = '';
+
+// Browsers name the saved PDF after the page title, so the title changes only while the print dialog is open.
+// Listening here covers the menu button and Ctrl+P alike.
+window.addEventListener('beforeprint', () =>
+{
+    if (document.title === pdfFileName) return;
+    screenTitle = document.title;
+    document.title = pdfFileName;
+});
+window.addEventListener('afterprint', () =>
+{
+    document.title = screenTitle;
+});
 
 export default class PageMeta
 {
@@ -19,8 +40,17 @@ export default class PageMeta
     {
         const texts = TEXTS[lang] || TEXTS[KEYS.LANG_DEFAULT];
         document.title = texts.title;
+        PageMeta.setPdfName(OWNER_NAME, lang);
         document.querySelector('meta[name="description"]').setAttribute('content', texts.description);
         document.querySelector('link[rel="canonical"]').setAttribute('href', PageMeta.canonicalUrl(lang));
+    }
+
+    // "Jose Rios" in English becomes "JoseRios_CV_ENG", the name the print dialog suggests for the PDF.
+    static setPdfName(name, lang)
+    {
+        const compactName = (name || '').replace(/\s+/g, '') || 'Resume';
+        const suffix = PDF_LANG_SUFFIX[lang] || PDF_LANG_SUFFIX[KEYS.LANG_DEFAULT];
+        pdfFileName = `${compactName}_CV_${suffix}`;
     }
 
     // The pretty view repeats the ATS content, so every view points to the ATS URL of its language.

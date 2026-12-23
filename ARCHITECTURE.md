@@ -52,7 +52,7 @@ Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md
     │   ├── apiCalls.js            All HTTP calls (ApiCalls)
     │   ├── greetingBubble.js      Builds the <dialog-bubble> both resumes put on the name
     │   ├── resumeHelpers.js       DOM and formatting helpers both resumes share
-    │   ├── pageMeta.js            Per-language title, meta description, and canonical URL
+    │   ├── pageMeta.js            Per-language title, meta description, canonical URL, and PDF file name
     │   └── components/            One custom element per file
     │       ├── resume.js          <simple-resume>  ATS version
     │       ├── prettyResume.js    <pretty-resume>  pretty version
@@ -107,7 +107,7 @@ Production is GitHub Pages at `https://joseriosdev.github.io/`. The `/docs` fold
    - Wires the resume's `bubble-messages-complete` event (bubbled and composed out of `<dialog-bubble>`) to `menuBtnElmt.completeSecretStep(KEYS.SECRET_MESSAGES_SEEN)`.
    - Creates `<daily-verse>` with `verse-lang` and `<matching-game>` with `game-lang`.
    - Creates `<cv-importer>` with `importer-lang`, wires its `cv-imported` event to `showImportedCv()`, and points `window.importCv` at its `open()`.
-   - If a CV was imported (module variable `importedCv`, section 8.7), sets `resumeElmt.resumeData` to the imported resume for the active language, the `photo` attribute to the uploaded picture's object URL, the `in-memory-data` attribute on `<fab-menu>`, and `document.title` to `name | title` (the print dialog names the PDF after it). Before that, `PageMeta.apply(lang)` sets the title, meta description, and canonical URL for the language (section 11).
+   - If a CV was imported (module variable `importedCv`, section 8.7), sets `resumeElmt.resumeData` to the imported resume for the active language, the `photo` attribute to the uploaded picture's object URL, the `in-memory-data` attribute on `<fab-menu>`, sets `document.title` to `name | title`, and calls `PageMeta.setPdfName(name, lang)` so the saved PDF is named after that person. Before that, `PageMeta.apply(lang)` sets the title, meta description, canonical URL, and PDF file name for the language (section 11).
    - Saves the language and theme to `localStorage`, then appends the resume, the menu, the verse modal, the game modal, and the importer to `<body>`.
 
 ### URL parameters
@@ -374,7 +374,8 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 | `--standard-margin` | `.8rem` | ATS spacing |
 | `--blue` | `#499fff` | Dialog bubble |
 
-- **Print dialog:** `@page { size: A4 portrait; margin: 0 }` is the only influence the site has over the browser's print UI. The **Headers and footers** checkbox (page title, URL, date, page numbers) is a per-browser user preference with no CSS or JS hook, so it cannot be unchecked from the page or from `window.print()`. Zero margins leave Chromium no band to draw them in, and every browser remembers the visitor's choice after the first print, so the README tells the reader to uncheck it once.
+- **Print dialog:** `@page { size: A4 portrait; margin: 0 }` is the only influence the site has over the browser's print UI. The **Headers and footers** checkbox (page title, URL, date, page numbers) is a per-browser user preference with no CSS or JS hook, so it cannot be unchecked from the page or from `window.print()`. Zero margins leave Chromium no band to draw them in, and every browser remembers the visitor's choice after the first print, so the README tells the reader to uncheck it once. The same goes for the **Destination**: a page cannot choose "Save as PDF" over a printer; the browser remembers the last one picked.
+- **PDF file name:** browsers suggest the page title as the file name, so `pageMeta.js` listens to `beforeprint` / `afterprint` on `window` and swaps `document.title` to `JoseRios_CV_ENG` or `JoseRios_CV_ESP` only while the print dialog is open, then restores the screen title. It covers the 💾 button and Ctrl+P alike. Headless `--print-to-pdf` skips the dialog and its events, so it still writes the screen title into the PDF metadata.
 - **Components** own their styles in a module-level `new CSSStyleSheet()` adopted by the shadow root. Component-only tokens are declared on `:host` with a component prefix (`--pretty-*`, `--menu-*`, `--bubble-bg`).
 - **Units:** `mm` for paper, `pt` for font sizes, `rem` for spacing and sizes, `px` only for hairlines, borders, and letter-spacing.
 

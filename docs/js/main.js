@@ -47,8 +47,8 @@ function router()
         resumeElmt.resumeData = importedCv.resumes[lang];
         if (importedCv.photoUrl) resumeElmt.setAttribute('photo', importedCv.photoUrl);
         menuBtnElmt.setAttribute('in-memory-data', '');
-        // The print dialog names the PDF after the page title.
         document.title = [basics.name, basics.title].filter(Boolean).join(' | ');
+        PageMeta.setPdfName(basics.name, lang);
     }
 
     // Secret entry point: only reachable from the developer tools console.
