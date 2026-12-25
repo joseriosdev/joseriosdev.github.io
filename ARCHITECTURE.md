@@ -35,6 +35,7 @@ Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md
 ├── ARCHITECTURE.md                This file
 ├── README.md                      Public description and feature checklist
 ├── .github/workflows/ci.yml       CI: validates content, then deploys docs/ to GitHub Pages
+├── scripts/check-one-page.mjs     Prints the 4 resumes with Chrome, fails unless each is one A4 page (also run by CI)
 ├── .claude/
 │   ├── settings.json              Denies agent reads of docs/app_legacy/
 │   ├── rules/coding-standards.md  JavaScript, CSS, and HTML standards
@@ -89,6 +90,8 @@ Any static server works, for example `npx serve docs` or `python -m http.server 
 | `/?lang=es` | ATS version, Spanish |
 | `/?view=pretty` | Pretty version, English |
 | `/?view=pretty&lang=es` | Pretty version, Spanish |
+
+To check that all four print to exactly one A4 page, run `node scripts/check-one-page.mjs` (Node 22+ and Chrome, no npm packages; set `CHROME_PATH` if Chrome is somewhere unusual). It needs internet access for the web fonts and fails if they do not load, since another font changes the line breaks. CI runs it before every deploy, so a resume that overflows is not published.
 
 Production is GitHub Pages at `https://joseriosdev.github.io/`. The `/docs` folder is published by the CI workflow (repo Settings → Pages → Source: GitHub Actions), not straight from the branch. Social preview images in `index.html` assume `docs/` is the site root (`https://joseriosdev.github.io/public/images/profile_pic.jpg`), and the legacy site lives at `https://joseriosdev.github.io/app_legacy/`.
 
@@ -222,8 +225,8 @@ Dates are display strings, not ISO dates (`"Nov. 3rd 2021"`, `"Present"`). Field
 |---|---|---|
 | `basics.name` | `<h1>` inside a `<dialog-bubble>` | `<h1>` split in two colors |
 | `basics.title`, location, email, LinkedIn, GitHub | Header line | Header + dark contact bar with icons |
-| `basics.summary` | not rendered | "About me" |
-| `basics.spoken_languages` | not rendered | "Languages" with slider bars (`proficiency`) |
+| `basics.summary` | "Summary" (first sentence only) | "About me" |
+| `basics.spoken_languages` | "Languages", one line: `language (level)` | "Languages" with slider bars (`proficiency`) |
 | `work[]` position, dates, company, location, highlights | "Experience" | "Work experience" |
 | `projects[]` name + url, tech_stack, dates, highlights | "Projects" | "Projects" |
 | `skills[]` category + keywords | "Technical skills" | Sidebar "Skills" |
@@ -239,7 +242,8 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 - **Property:** `resumeData`, set by `main.js` for an imported CV. When present, it is rendered instead of fetching `./data/`, and the greeting bubble is skipped (it belongs to the site owner).
 - **Location link:** in both versions the header location (`city, CC`) is a link to a Google Maps search for that text (`https://www.google.com/maps/search/?api=1&query=...`), opened in a new tab.
 - **Empty fields:** the contact line is built from the non-empty parts only (joined by ` | `); empty sections, project URLs, tech stacks, education types, and dates are left out instead of rendering stray separators.
-- **Shell:** `<main>` with `<section id="main-header">` (`#name`, `#title`, `#location`, `#email`, `#linkedin`, `#github`) and empty sections `#experience`, `#projects`, `#skills`, `#education`.
+- **Shell:** `<main>` with `<section id="main-header">` (`#name`, `#title`, `#location`, `#email`, `#linkedin`, `#github`) and empty sections `#summary`, `#experience`, `#projects`, `#skills`, `#education`, `#languages`.
+- **Summary:** only the first sentence of `basics.summary` is rendered, because the full text pushes the Spanish version to a second A4 page. The pretty version shows all of it.
 - **Layout:** one column, white sheet of `--paper-w` wide and at least `--paper-h` tall (`min-height`, no `overflow`, so it never becomes a scroll container) with `--paper-padding`, Crimson Pro body text, Georgia headings. Section titles are uppercase `<h2>` with a bottom border; the first letter of each word is larger (`<h2><span>E</span>XPERIENCE</h2>`). Entry rows use `.flex-btwn` (title left, dates right).
 - **Greeting bubble:** `renderHeader` appends the name as a plain `<h1>`, fills the rest of the header, then awaits `GreetingBubble.create()` (section 6) and swaps the `<h1>` into the returned `<dialog-bubble>` with `replaceWith`. The header text is therefore never blocked by the location and weather APIs; only the bubble arrives late.
 - **Print:** links lose underline, and the sheet uses `min-height: calc(var(--paper-h) - 1mm)` to avoid a blank second page. The floating menu is hidden by `main.css`.
