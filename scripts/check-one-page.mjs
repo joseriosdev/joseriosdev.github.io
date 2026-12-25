@@ -161,7 +161,7 @@ const countPages = async (chromePort, sitePort, { query, font }) =>
     await send('Page.enable');
     await send('Network.enable');
     // The greeting falls back to a fixed text without these, so the check does not depend on them.
-    await send('Network.setBlockedURLs', { urls: ['*://ipapi.co/*', '*://api.openweathermap.org/*'] });
+    await send('Network.setBlockedURLs', { urls: ['*://ipapi.co/*', '*://api.open-meteo.com/*'] });
     await send('Page.navigate', { url: `http://127.0.0.1:${sitePort}/${query}` });
 
     const deadline = Date.now() + TIMEOUT_MS;

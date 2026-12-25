@@ -15,14 +15,12 @@ export default class ApiCalls
         return data.verse.details;
     }
 
-    static async getWeather(city, country)
+    static async getFeelsLike(latitude, longitude)
     {
-        const kelvinToCelsius = temp => temp - 273.15;
-        const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(`${city},${country}`)}&appid=9eba78ec9ac861f4f1e8fe3bf07822ed`);
+        const response = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=apparent_temperature`);
         if (!response.ok) throw new Error(`HTTP ${response.status} loading the weather`);
         const data = await response.json();
-        data.main.feels_like = kelvinToCelsius(data.main.feels_like);
-        return data;
+        return data.current.apparent_temperature;
     }
 
     static async getLocation()

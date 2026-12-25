@@ -23,7 +23,7 @@ A hidden **Matching Pairs game** (12 tech-stack logos, 6×4 grid) unlocks once t
 - **No build step, no bundler, no npm packages, no frameworks.** Every UI piece is a native Web Component (`class extends HTMLElement`) with Shadow DOM.
 - **No backend and no database.** Resume content lives in two JSON files.
 - External resources loaded from CDNs: Google Fonts (Crimson Pro, Montserrat) and Font Awesome 4.7 (icons in the pretty version).
-- External APIs: `ipapi.co` (visitor location) and OpenWeatherMap (temperature) for the ATS greeting; OurManna for the daily verse. Bible Gateway is only linked to, never fetched.
+- External APIs: `ipapi.co` (visitor location) and Open-Meteo (temperature, no API key) for the name's greeting; OurManna for the daily verse. Bible Gateway is only linked to, never fetched.
 
 Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md`](.claude/rules/coding-standards.md). Agent boundaries live in [`CLAUDE.md`](CLAUDE.md).
 
@@ -161,8 +161,8 @@ The two secret steps persist across visits; the language always comes from the U
 |---|---|---|
 | `getResumeData(isSpanish)` | `GET ./data/spanish.json` or `./data/english.json` | Parsed resume JSON; throws on non-2xx |
 | `getDailyVerse()` | `GET https://beta.ourmanna.com/api/v1/get?format=json&order=daily` | `verse.details`: `{ text, reference, version, verseurl }` (e.g. `"Ephesians 2:19"`, `"NIV"`); throws on non-2xx |
-| `getLocation()` | `GET https://ipapi.co/json/` | `{ city, country, timezone, ... }`; throws on non-2xx |
-| `getWeather(city, country)` | `GET https://api.openweathermap.org/data/2.5/weather?q={city},{country}&appid=...` | Weather JSON with `main.feels_like` converted from Kelvin to Celsius; throws on non-2xx |
+| `getLocation()` | `GET https://ipapi.co/json/` | `{ city, timezone, latitude, longitude, ... }`; throws on non-2xx |
+| `getFeelsLike(latitude, longitude)` | `GET https://api.open-meteo.com/v1/forecast?latitude=...&longitude=...&current=apparent_temperature` | Feels-like temperature in Celsius (number); throws on non-2xx |
 
 ### `greetingBubble.js`
 
@@ -172,7 +172,7 @@ The two secret steps persist across visits; the language always comes from the U
 |---|---|
 | `create(isSpanish)` | A configured `<dialog-bubble>` element (`bubble-lang`, `title`, `greeting`, `avatar`, `messages`), not yet in the DOM and with nothing slotted into it |
 | `buildMessages(isSpanish)` | The three bubble messages: the computed greeting, the Web Components note, and the question about the man who said "I am the life" |
-| `formatGreeting(isSpanish)` | Greeting line built from `ApiCalls.getLocation()` and `ApiCalls.getWeather()`. **Catches its own failures** and falls back to "Hello there! Thanks for stopping by.", so a dead API can never block a header |
+| `formatGreeting(isSpanish)` | Greeting line built from `ApiCalls.getLocation()` and `ApiCalls.getFeelsLike()`. **Catches its own failures** and falls back to "Hello there! Thanks for stopping by.", so a dead API can never block a header |
 | `pickTimeOfDay(isSpanish, timezone)` | Time of day from the visitor's local hour: 5–11 morning, 12–17 afternoon, otherwise evening |
 | `pickTempFeel(isSpanish, celsiusTemp)` | Feels-like word: `< 1` freezing, `< 12` cold, `< 23` cool, `< 31` warm, otherwise hot |
 
@@ -427,7 +427,7 @@ To recreate the site from nothing, in this order:
 ## 14. Known limitations
 
 - The greeting line in the name bubble depends on two third-party APIs; if either fails the bubble falls back to a generic greeting, and the rest of the header is unaffected.
-- The OpenWeatherMap API key is embedded in client code (unavoidable on a static site).
+- Open-Meteo is free for non-commercial use only, and its CC BY 4.0 data license requires the credit in `README.md`.
 - The print dialog's "Headers and footers" option cannot be turned off from the page (section 9); the visitor has to uncheck it once per browser.
 - The pretty version targets one page; long content flows onto a second page without the sidebar background continuing.
 - Font Awesome is loaded globally only because the pretty version needs its `@font-face` in the document.

@@ -17,6 +17,9 @@ It is optimized for **[Applicant Tracking Systems](https://en.wikipedia.org/wiki
 ### Saving as PDF
 Use the 💾 button (or `Ctrl`/`Cmd` + `P`), pick **A4** paper, and uncheck **Headers and footers** so the browser does not stamp the page title, URL, and date onto the resume. That checkbox is a browser setting that no web page can change, but every browser remembers your choice after the first time.
 
+### Credits
+Weather data by [Open-Meteo.com](https://open-meteo.com/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 **Want to see the legacy version?**
 * go to [joseriosdev.github.io](https://joseriosdev.github.io/app_legacy/ "legacy version")
 

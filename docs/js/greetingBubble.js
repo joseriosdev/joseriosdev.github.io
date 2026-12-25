@@ -46,10 +46,10 @@ export default class GreetingBubble
     {
         try
         {
-            const { city, timezone, country } = await ApiCalls.getLocation();
-            const weatherData = await ApiCalls.getWeather(city, country);
+            const { city, timezone, latitude, longitude } = await ApiCalls.getLocation();
+            const celsiusTemp = await ApiCalls.getFeelsLike(latitude, longitude);
             const timeOfDay = GreetingBubble.pickTimeOfDay(isSpanish, timezone);
-            const tempFeel = GreetingBubble.pickTempFeel(isSpanish, weatherData.main.feels_like);
+            const tempFeel = GreetingBubble.pickTempFeel(isSpanish, celsiusTemp);
 
             if (isSpanish)
             {
