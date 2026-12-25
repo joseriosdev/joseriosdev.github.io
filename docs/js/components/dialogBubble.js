@@ -8,9 +8,24 @@ sheet.replaceSync(`
     display: inline-block;
   }
 
+  slot { cursor: pointer; }
+
+  /* Gives the keyboard a real button without wrapping the heading in one. Clicks and taps go through to the name. */
+  .trigger {
+    position: absolute;
+    inset: 0;
+    border-radius: .25rem;
+    pointer-events: none;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+  }
+
   .bubble {
     position: absolute;
-    bottom: -400%;
+    top: calc(100% + .5rem);
     left: 50%;
     z-index: 1;
     display: flex;
@@ -102,10 +117,33 @@ sheet.replaceSync(`
     color: #ddd;
   }
 
-  :host(:hover) .bubble {
+  .bubble.is-open {
     visibility: visible;
     opacity: 1;
     transform: translateX(-50%) translateY(0);
+  }
+
+  /* Touch screens keep :hover after a tap, which would stop a second tap from closing the bubble. */
+  @media (hover: hover) {
+    :host(:hover) .bubble {
+      visibility: visible;
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  }
+
+  @media (pointer: coarse) {
+    .nav-controls button {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+  }
+
+  @media print {
+    .trigger,
+    .bubble {
+      display: none;
+    }
   }
 `);
 
@@ -121,19 +159,30 @@ class DialogBubbleTooltip extends HTMLElement
         this.currentIndex = 0;
         this.messages = [];
         this.isComplete = false;
+        this.isSpanish = false;
+        this.isOpen = false;
+        this.closeOnOutsidePress = event =>
+        {
+            if (!event.composedPath().includes(this)) this.setOpen(false);
+        };
+        this.closeOnEscape = event =>
+        {
+            if (event.key === 'Escape') this.close();
+        };
         this.shadowRoot.innerHTML = `
-          <slot></slot>
+          <slot id="name-slot"></slot>
+          <button type="button" class="trigger" id="trigger" aria-expanded="false" aria-controls="bubble"></button>
 
-          <div class="bubble">
+          <div class="bubble" id="bubble">
             <img class="avatar" id="avatar" alt="">
             <div class="content-wrapper">
               <span class="title" id="greeting"></span>
-              <div class="content" id="msg-text"></div>
+              <div class="content" id="msg-text" aria-live="polite"></div>
 
               <div class="nav-controls">
-                <button id="prev">&lsaquo;</button>
+                <button type="button" id="prev">&lsaquo;</button>
                 <span class="counter" id="counter"></span>
-                <button id="next">&rsaquo;</button>
+                <button type="button" id="next">&rsaquo;</button>
               </div>
             </div>
           </div>
@@ -146,6 +195,11 @@ class DialogBubbleTooltip extends HTMLElement
         const greeting = this.getAttribute('greeting') || 'Hello,';
         const avatarElmt = this.shadowRoot.getElementById('avatar');
         const greetingElmt = this.shadowRoot.getElementById('greeting');
+        const triggerElmt = this.shadowRoot.getElementById('trigger');
+        const prevBtnElmt = this.shadowRoot.getElementById('prev');
+        const nextBtnElmt = this.shadowRoot.getElementById('next');
+
+        this.isSpanish = this.getAttribute('bubble-lang') === KEYS.LANG_SPANISH;
 
         try
         {
@@ -162,8 +216,40 @@ class DialogBubbleTooltip extends HTMLElement
         greetingElmt.textContent = greeting;
         this.updateUI();
 
-        this.shadowRoot.getElementById('prev').onclick = () => this.navigate(-1);
-        this.shadowRoot.getElementById('next').onclick = () => this.navigate(1);
+        triggerElmt.setAttribute('aria-label', this.isSpanish ? 'Mensajes de saludo' : 'Greeting messages');
+        prevBtnElmt.setAttribute('aria-label', this.isSpanish ? 'Mensaje anterior' : 'Previous message');
+        nextBtnElmt.setAttribute('aria-label', this.isSpanish ? 'Mensaje siguiente' : 'Next message');
+
+        triggerElmt.onclick = () => this.setOpen(!this.isOpen);
+        this.shadowRoot.getElementById('name-slot').onclick = () => this.setOpen(!this.isOpen);
+        prevBtnElmt.onclick = () => this.navigate(-1);
+        nextBtnElmt.onclick = () => this.navigate(1);
+        this.shadowRoot.addEventListener('focusout', event =>
+        {
+            if (event.relatedTarget && !this.shadowRoot.contains(event.relatedTarget)) this.setOpen(false);
+        });
+        document.addEventListener('pointerdown', this.closeOnOutsidePress);
+        document.addEventListener('keydown', this.closeOnEscape);
+    }
+
+    disconnectedCallback()
+    {
+        document.removeEventListener('pointerdown', this.closeOnOutsidePress);
+        document.removeEventListener('keydown', this.closeOnEscape);
+    }
+
+    setOpen(isOpen)
+    {
+        this.isOpen = isOpen;
+        this.shadowRoot.getElementById('bubble').classList.toggle('is-open', isOpen);
+        this.shadowRoot.getElementById('trigger').setAttribute('aria-expanded', String(isOpen));
+    }
+
+    close()
+    {
+        // The arrows are about to be hidden, so a keyboard user goes back to the name.
+        if (this.isOpen && this.shadowRoot.activeElement) this.shadowRoot.getElementById('trigger').focus();
+        this.setOpen(false);
     }
 
     navigate(direction)
@@ -190,11 +276,16 @@ class DialogBubbleTooltip extends HTMLElement
         const counterElmt = this.shadowRoot.getElementById('counter');
         const prevBtnElmt = this.shadowRoot.getElementById('prev');
         const nextBtnElmt = this.shadowRoot.getElementById('next');
+        const focusedElmt = this.shadowRoot.activeElement;
 
         textElmt.textContent = this.messages[this.currentIndex];
         counterElmt.textContent = `${this.currentIndex + 1} / ${this.messages.length}`;
         prevBtnElmt.disabled = this.currentIndex === 0;
         nextBtnElmt.disabled = this.currentIndex === this.messages.length - 1;
+
+        // A disabled button drops the keyboard focus, so hand it to the other arrow.
+        if (focusedElmt === nextBtnElmt && nextBtnElmt.disabled) prevBtnElmt.focus();
+        if (focusedElmt === prevBtnElmt && prevBtnElmt.disabled) nextBtnElmt.focus();
     }
 }
 

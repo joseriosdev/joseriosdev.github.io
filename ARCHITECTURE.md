@@ -58,7 +58,7 @@ Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md
     │       ├── resume.js          <simple-resume>  ATS version
     │       ├── prettyResume.js    <pretty-resume>  pretty version
     │       ├── floatingMenu.js    <fab-menu>       floating action menu
-    │       ├── dialogBubble.js    <dialog-bubble>  hover tooltip with messages
+    │       ├── dialogBubble.js    <dialog-bubble>  greeting bubble with messages (hover, tap, keyboard)
     │       ├── dailyVerse.js      <daily-verse>    daily Bible verse modal
     │       ├── matchingGame.js    <matching-game>  hidden matching pairs game
     │       └── cvImporter.js      <cv-importer>    console-only CV importer modal
@@ -170,7 +170,7 @@ The two secret steps persist across visits; the language always comes from the U
 
 | Method | Returns |
 |---|---|
-| `create(isSpanish)` | A configured `<dialog-bubble>` element (`title`, `greeting`, `avatar`, `messages`), not yet in the DOM and with nothing slotted into it |
+| `create(isSpanish)` | A configured `<dialog-bubble>` element (`bubble-lang`, `title`, `greeting`, `avatar`, `messages`), not yet in the DOM and with nothing slotted into it |
 | `buildMessages(isSpanish)` | The three bubble messages: the computed greeting, the Web Components note, and the question about the man who said "I am the life" |
 | `formatGreeting(isSpanish)` | Greeting line built from `ApiCalls.getLocation()` and `ApiCalls.getWeather()`. **Catches its own failures** and falls back to "Hello there! Thanks for stopping by.", so a dead API can never block a header |
 | `pickTimeOfDay(isSpanish, timezone)` | Time of day from the visitor's local hour: 5–11 morning, 12–17 afternoon, otherwise evening |
@@ -319,8 +319,10 @@ All components follow the same lifecycle: `constructor` attaches an open shadow 
 
 ### 8.4 `<dialog-bubble>`, `components/dialogBubble.js`
 
-- **Attributes:** `avatar` (image URL), `greeting` (bubble title), `messages` (JSON array of strings), `title` (native tooltip). Slot: the element it decorates (the `<h1>` name). Both resume versions build it through `GreetingBubble.create()` (section 6); the attributes must be set before it enters the DOM, since `connectedCallback` reads `messages` only once.
-- **Behavior:** on host hover, a dark translucent bubble with a top arrow fades in below the slotted content, showing the avatar, the greeting, the current message, ‹ › navigation buttons, and an `n / total` counter. Navigation plays a roulette sound (`docs/public/audio/roulette-wheel-spin-single.mp3`).
+- **Attributes:** `bubble-lang` (`en` / `es`, for the button labels), `avatar` (image URL), `greeting` (bubble title), `messages` (JSON array of strings), `title` (native tooltip). Slot: the element it decorates (the `<h1>` name). Both resume versions build it through `GreetingBubble.create()` (section 6); the attributes must be set before it enters the DOM, since `connectedCallback` reads `messages` only once.
+- **Behavior:** on mouse hover, or when opened by click, tap, or keyboard, a dark translucent bubble with a top arrow fades in below the slotted content, showing the avatar, the greeting, the current message, ‹ › navigation buttons, and an `n / total` counter. Navigation plays a roulette sound (`docs/public/audio/roulette-wheel-spin-single.mp3`).
+- **Opening and closing:** clicking or tapping the name toggles the bubble. For the keyboard, a transparent `.trigger` button covers the name (Tab, then Enter or Space); it has `pointer-events: none` so the name stays selectable and the `<h1>` is not nested in a button. Esc, a press outside, or moving focus out closes it. The hover rule applies only under `@media (hover: hover)`, because touch screens keep `:hover` after a tap.
+- **Accessibility:** `aria-expanded` on the trigger, labelled arrows, `aria-live="polite"` on the message, and focus moves to the other arrow when the current one becomes disabled. Arrows are at least `2.75rem` on touch screens. The bubble is hidden in print, even when open.
 - **Completion event:** the first time the counter reaches the last message, it dispatches `bubble-messages-complete` with `bubbles: true, composed: true` so it crosses the resume's shadow boundary. Both versions mount the bubble, so the secret step can be completed in either one.
 
 ### 8.5 `<daily-verse>` (daily Bible verse modal), `components/dailyVerse.js`

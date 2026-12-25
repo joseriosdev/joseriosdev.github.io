@@ -14,6 +14,7 @@ export default class GreetingBubble
         const bubbleElmt = document.createElement('dialog-bubble');
         const messages = await GreetingBubble.buildMessages(isSpanish);
 
+        bubbleElmt.setAttribute('bubble-lang', isSpanish ? KEYS.LANG_SPANISH : KEYS.LANG_DEFAULT);
         bubbleElmt.setAttribute('title', isSpanish ? 'Haz click aquí' : 'Click Me');
         bubbleElmt.setAttribute('greeting', isSpanish ? '¡Hola!' : 'Hey There,');
         bubbleElmt.setAttribute('avatar', AVATAR_PATH);
@@ -36,7 +37,7 @@ export default class GreetingBubble
         return [
             initMsg,
             'This site was coded with Web Components and has a hidden game.',
-            'Did you know that a man said: "I am the life"? and many people beleived Him, was he a liar? mad man? or was he saying the Truth?'
+            'Did you know that a man said: "I am the life"? and many people believed Him, was he a liar? mad man? or was he saying the Truth?'
         ];
     }
 
