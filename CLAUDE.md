@@ -34,6 +34,7 @@ It is optimized for **[Applicant Tracking Systems](https://en.wikipedia.org/wiki
 ## Agent Boundaries & Constraints
 - **File Locking:** Never delete or alter files inside `.github/workflows/`.
 - **Dependency Tracking:** Do not add third-party npm packages without asking for user confirmation first.
+- **No AI Attribution:** Never add `Co-Authored-By` lines for Claude or any AI to commits, or "Generated with Claude Code" to pull requests.
 
 ## Other Rules:
 - For specific coding standards and guidelines, read the rule file at `.claude/rules/coding-standards.md`.
