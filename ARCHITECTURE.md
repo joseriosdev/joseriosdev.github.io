@@ -35,6 +35,7 @@ Coding conventions are mandatory and live in [`.claude/rules/coding-standards.md
 ├── ARCHITECTURE.md                This file
 ├── README.md                      Public description and feature checklist
 ├── .github/workflows/ci.yml       CI: validates content, then deploys docs/ to GitHub Pages
+├── scripts/check-one-page.mjs     Prints the 4 resumes with Chrome, fails unless each is one A4 page (also run by CI)
 ├── .claude/
 │   ├── settings.json              Denies agent reads of docs/app_legacy/
 │   ├── rules/coding-standards.md  JavaScript, CSS, and HTML standards
@@ -89,6 +90,8 @@ Any static server works, for example `npx serve docs` or `python -m http.server 
 | `/?lang=es` | ATS version, Spanish |
 | `/?view=pretty` | Pretty version, English |
 | `/?view=pretty&lang=es` | Pretty version, Spanish |
+
+To check that all four print to exactly one A4 page, run `node scripts/check-one-page.mjs` (Node 22+ and Chrome, no npm packages; set `CHROME_PATH` if Chrome is somewhere unusual). It needs internet access for the web fonts and fails if they do not load, since another font changes the line breaks. CI runs it before every deploy, so a resume that overflows is not published.
 
 Production is GitHub Pages at `https://joseriosdev.github.io/`. The `/docs` folder is published by the CI workflow (repo Settings → Pages → Source: GitHub Actions), not straight from the branch. Social preview images in `index.html` assume `docs/` is the site root (`https://joseriosdev.github.io/public/images/profile_pic.jpg`), and the legacy site lives at `https://joseriosdev.github.io/app_legacy/`.
 

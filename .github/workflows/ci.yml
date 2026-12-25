@@ -45,6 +45,10 @@ jobs:
       - name: JavaScript files parse
         run: find docs/js -name '*.js' -print0 | xargs -0 -n1 node --check
 
+      # Prints both versions in both languages with the runner's Chrome. No npm packages needed.
+      - name: Every resume prints to one A4 page
+        run: node scripts/check-one-page.mjs
+
   deploy:
     name: Deploy to GitHub Pages
     needs: validate          # the gate: this job runs only if validate passed
