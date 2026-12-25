@@ -67,6 +67,10 @@ sheet.replaceSync(`
   }
 `);
 
+// Only the first sentence goes on the sheet: the full summary pushes the Spanish version to a second page.
+// The 40-character minimum skips abbreviations at the start, such as "Sr." or "Ing.".
+const FIRST_SENTENCE = /^.{40,}?[.!?](?=\s|$)/s;
+
 class SimpleResume extends HTMLElement
 {
     constructor()
@@ -87,10 +91,12 @@ class SimpleResume extends HTMLElement
               <p id="contact"></p>
             </section>
 
+            <section id="summary"></section>
             <section id="experience"></section>
             <section id="projects"></section>
             <section id="skills"></section>
             <section id="education"></section>
+            <section id="languages"></section>
           </main>
         `;
     }
@@ -113,10 +119,12 @@ class SimpleResume extends HTMLElement
     render(data)
     {
         this.renderHeader(data.basics);
+        this.renderSummary(data.basics.summary);
         this.renderExperience(data.work);
         this.renderProjects(data.projects);
         this.renderSkills(data.skills);
         this.renderEducation(data.education);
+        this.renderLanguages(data.basics.spoken_languages);
     }
 
     async renderHeader(basics)
@@ -153,6 +161,17 @@ class SimpleResume extends HTMLElement
         const bubbleElmt = await GreetingBubble.create(this.isSpanish);
         nameHeadingElmt.replaceWith(bubbleElmt);
         bubbleElmt.append(nameHeadingElmt);
+    }
+
+    renderSummary(summary)
+    {
+        const sectionElmt = this.shadowRoot.getElementById('summary');
+        const articleElmt = document.createElement('article');
+        if (!summary) return;
+        sectionElmt.innerHTML = this.isSpanish ? '<h2><span>R</span>ESUMEN</h2>' : '<h2><span>S</span>UMMARY</h2>';
+
+        articleElmt.append(createTextElmt('p', summary.match(FIRST_SENTENCE)?.[0] ?? summary));
+        sectionElmt.append(articleElmt);
     }
 
     renderExperience(jobs)
@@ -267,6 +286,19 @@ class SimpleResume extends HTMLElement
             articleElmt.append(headerElmt, footerElmt);
             sectionElmt.append(articleElmt);
         });
+    }
+
+    renderLanguages(languages)
+    {
+        const sectionElmt = this.shadowRoot.getElementById('languages');
+        const articleElmt = document.createElement('article');
+        if (!languages.length) return;
+        sectionElmt.innerHTML = this.isSpanish ? '<h2><span>I</span>DIOMAS</h2>' : '<h2><span>L</span>ANGUAGES</h2>';
+
+        articleElmt.append(createTextElmt('p', languages
+            .map(spoken => spoken.level ? `${spoken.language} (${spoken.level})` : spoken.language)
+            .join(', ')));
+        sectionElmt.append(articleElmt);
     }
 }
 
